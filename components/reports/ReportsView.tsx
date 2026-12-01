@@ -105,7 +105,7 @@ export function ReportsView() {
   const copy = () => body && navigator.clipboard.writeText(marcoText(body, day(week))).then(() => setInfo("Copied. Paste it into the MarCo Sheet.")).catch(() => setError("Couldn't copy. Select the text and copy it by hand."));
   const dropNote = (id: string) => run("note", async () => { await meRepo.deleteNote(id); setNotes((ns) => ns.filter((n) => n.id !== id)); });
 
-  if (isJira && me && me.role !== "creative") {
+  if (me && me.role !== "creative") {
     return <main className="page [&>*:not(.fixed)]:max-w-3xl"><PageTitle>Reports</PageTitle><p className="text-sm text-muted">Weekly reports are for the creative team.</p></main>;
   }
 

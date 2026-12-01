@@ -9,7 +9,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { IssueIcon } from "@/components/ui/IssueIcon";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 import { useMe } from "@/hooks/useMe";
-import { isJira, projectsRepo, repo, teamRepo } from "@/lib/data";
+import { projectsRepo, repo, teamRepo } from "@/lib/data";
 import { localDay } from "@/lib/myday/plan";
 import { pastDueDays, pastDueWords } from "@/lib/pastdue";
 import type { IntakeAction, Person, Project, User } from "@/lib/types";
@@ -88,7 +88,7 @@ export function IntakeView() {
     setBusy(null);
   };
 
-  if (isJira && me && me.role !== "creative") {
+  if (me && me.role !== "creative") {
     return <main className="page"><PageTitle>Intake</PageTitle><p className="text-sm text-muted">Intake is the creative team&apos;s queue of new tickets. Your own requests are under My briefs.</p></main>;
   }
 

@@ -225,7 +225,7 @@ export function Sidebar() {
             <span className={workOpen ? "" : "-rotate-90"}><Icon name="chevronDown" size={12} /></span>
           </button>
         )}
-        {(collapsed || workOpen) && <div className="flex flex-col">{ITEMS.filter((i) => (!i.forRequesters || !isJira || me?.role === "requester") && (!i.forCreatives || !isJira || me?.role === "creative")).map((i) => navLink(i, i.href === "/blocking" ? waiting : undefined))}</div>}
+        {(collapsed || workOpen) && <div className="flex flex-col">{ITEMS.filter((i) => (!i.forRequesters || !isJira || me?.role === "requester") && (!i.forCreatives || me?.role === "creative")).map((i) => navLink(i, i.href === "/blocking" ? waiting : undefined))}</div>}
 
         {/* Brand Assets and Favorites folders share one scrolling area so a short window never pushes into the user row */}
         <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
@@ -299,7 +299,7 @@ export function Sidebar() {
 
         {/* Bottom: utilities between two rules, then you */}
         <div className="border-t border-line pt-2">
-          {(!isJira || me?.role === "creative") && navLink(ANALYTICS_ITEM)}
+          {me?.role === "creative" && navLink(ANALYTICS_ITEM)}
           {(me?.isAdmin || me?.role === "creative") && navLink(ADMIN_ITEM)}
           <button onClick={() => setHelpOpen(true)} data-tour="help" title="Help" aria-label="Help" aria-haspopup="dialog" className={`w-full ${row(false)}`}>
             <Icon name="help" size={16} />
