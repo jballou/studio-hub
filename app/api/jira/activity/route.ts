@@ -37,6 +37,7 @@ export async function GET(req: Request) {
           key: i.key,
           title: i.fields.summary,
           who: latest.author?.displayName ?? "Someone",
+          whoId: latest.author?.accountId,
           mine: !!latest.author?.accountId && latest.author.accountId === s.accountId,
           what: sentence(latest),
           at: latest.created,

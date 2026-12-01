@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Callout, Tag } from "@/components/ui/Tag";
@@ -61,20 +62,20 @@ export function Welcome() {
 
           <ul className="space-y-4">
             <li className="flex items-start gap-4 rounded-loose border border-line bg-white p-4">
-              <span className="mt-0 flex h-9 w-9 shrink-0 items-center justify-center rounded-tight bg-info-bg text-info-fg"><Icon name="calendar" size={18} /></span>
+              <span className="mt-0 flex h-9 w-9 shrink-0 items-center justify-center rounded-tight border border-line bg-white"><Image src="/brand/google-g.svg" alt="" width={20} height={20} unoptimized /></span>
               <div className="min-w-0 flex-1">
                 <h2 className="font-bold">Google Calendar and Tasks</h2>
                 <p className="text-sm text-muted">See today&apos;s meetings on My Day, and back up your own tasks to a Google Tasks list. The app only reads your calendar.</p>
                 <div className="mt-2">
                   {google === null ? <span className="text-sm text-muted">Checking…</span>
                     : google.connected ? <Tag tone="ok" icon="check">Connected as {google.googleEmail}</Tag>
-                    : google.configured ? <a href="/api/google/connect?return=welcome" className="btn btn-md btn-primary inline-block">Connect Google</a>
+                    : google.configured ? <a href="/api/google/connect?return=welcome" className="btn btn-md btn-primary">Connect Google</a>
                     : <Tag tone="warn" icon="alert">Not set up yet. Ask an admin.</Tag>}
                 </div>
               </div>
             </li>
             <li className="flex items-start gap-4 rounded-loose border border-line bg-white p-4">
-              <span className="mt-0 flex h-9 w-9 shrink-0 items-center justify-center rounded-tight bg-progress-bg text-progress-fg"><Icon name="link" size={18} /></span>
+              <span className="mt-0 flex h-9 w-9 shrink-0 items-center justify-center rounded-tight border border-line bg-white"><Image src="/brand/figma.svg" alt="" width={14} height={20} unoptimized /></span>
               <div className="min-w-0 flex-1">
                 <h2 className="font-bold">Figma</h2>
                 <p className="text-sm text-muted">Connected once for the whole team, so there&apos;s nothing for you to do. It lets you pick frames with thumbnails when you submit for feedback.</p>

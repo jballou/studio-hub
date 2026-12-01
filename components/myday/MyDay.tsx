@@ -20,7 +20,8 @@ import { NoStartTag, PlanWork } from "@/components/projects/PlanWork";
 import { needsStartDate } from "@/lib/startdate";
 import { PlanWorkCard } from "./PlanWorkCard";
 import { localTimezone, timezoneOptions, zoneAbbr } from "@/lib/time";
-import type { PersonalTask, Project } from "@/lib/types";
+import type { PersonalTask, Project, User } from "@/lib/types";
+import { Avatar } from "@/components/review/Avatar";
 import { PageTitle } from "@/components/PageTitle";
 import { FlipBoard } from "./FlipBoard";
 import { NoteDialog } from "@/components/reports/NoteDialog";
@@ -367,7 +368,7 @@ export function MyDay({ headerExtra }: { /** shown beside the Add new task butto
                 <ul className="space-y-2">
                   {activity.slice(0, 5).map((a) => (
                     <li key={a.id} className="flex items-start gap-4 rounded-tight border border-line p-2">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-round bg-n-150 text-xs font-bold" aria-hidden>{a.who.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                      <Avatar user={{ id: a.whoId ?? a.id, name: a.who, initials: a.who.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() } as User} size={32} />
                       <div className="min-w-0 flex-1 text-sm">
                         <p><b>{a.mine ? "You" : a.who}</b> {a.what}</p>
                         <p className="truncate"><Link href={`/projects/${a.key}`} className="tap text-muted hover:underline">{a.key} · {a.title}</Link></p>

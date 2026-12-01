@@ -1,6 +1,6 @@
 import { isJira } from "./mode";
 
-export type ActivityItem = { id: string; key: string; title: string; who: string; mine: boolean; what: string; at: string };
+export type ActivityItem = { id: string; key: string; title: string; who: string; whoId?: string; mine: boolean; what: string; at: string };
 
 export interface ActivityRepo {
   recent(): Promise<ActivityItem[]>;
