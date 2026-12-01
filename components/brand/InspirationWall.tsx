@@ -24,6 +24,8 @@ export function InspirationWall({ kind, onOpen, fit = false }: { kind: Kind; onO
 
   const ready = !!items && items.length >= 8;
   useEffect(() => {
+    // Measuring the page after it has drawn, so this has to set state from an effect.
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (!fit || !ready) { setHeight(null); return; }
     const measure = () => {
       const el = list.current;
@@ -36,6 +38,7 @@ export function InspirationWall({ kind, onOpen, fit = false }: { kind: Kind; onO
     const ro = new ResizeObserver(measure);
     ro.observe(document.documentElement);
     window.addEventListener("resize", measure);
+    /* eslint-enable react-hooks/set-state-in-effect */
     return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
   }, [fit, ready]);
 

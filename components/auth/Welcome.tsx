@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Callout, Tag } from "@/components/ui/Tag";
-import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { googleRepo, isJira, type GoogleStatus } from "@/lib/data";
 import { ShaderBackground } from "./ShaderBackground";
