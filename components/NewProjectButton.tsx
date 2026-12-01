@@ -20,7 +20,7 @@ export function NewProjectButton() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const first = useRef<HTMLButtonElement>(null);
-  const creative = !isJira || me?.role === "creative";
+  const creative = me ? me.role === "creative" : !isJira;
 
   useEffect(() => {
     if (!open) return;

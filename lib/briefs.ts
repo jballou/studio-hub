@@ -14,17 +14,23 @@ export function stepIndex(p: Pick<Project, "stage" | "group">): number {
 export const needsInput = (p: Pick<Project, "flag" | "stage" | "actionRequired" | "group">): boolean =>
   p.group !== "closed" && (p.flag === "needs-info" || p.stage === "In feedback" || p.actionRequired);
 
-export type BriefFilter = "all" | "active" | "input" | "delivered";
+export type BriefFilter = "all" | "drafts" | "active" | "input" | "completed" | "wontdo";
+
+/** Finished without being done: Jira's resolution (or the status) says it was declined, cancelled or not needed. */
+const WONT_DO = /won'?t[\s-]*do|will not|declin|cancel|reject|not (needed|doing)|abandon|duplicate/i;
+export const isWontDo = (p: Pick<Project, "group" | "resolution" | "statusName">): boolean => p.group === "closed" && (WONT_DO.test(p.resolution ?? "") || WONT_DO.test(p.statusName ?? ""));
 
 export function matchesFilter(p: Project, f: BriefFilter): boolean {
-  if (f === "all") return true;
-  if (f === "delivered") return p.group === "closed";
+  if (f === "all" || f === "drafts") return true;
+  if (f === "completed") return p.group === "closed" && !isWontDo(p);
+  if (f === "wontdo") return isWontDo(p);
   if (f === "input") return needsInput(p);
   return p.group !== "closed";
 }
 
-export function summarize(list: Project[]): { total: number; active: number; input: number; delivered: number } {
-  return { total: list.length, active: list.filter((p) => p.group !== "closed").length, input: list.filter(needsInput).length, delivered: list.filter((p) => p.group === "closed").length };
+export function summarize(list: Project[]): { total: number; active: number; input: number; completed: number; wontdo: number } {
+  const wontdo = list.filter(isWontDo).length;
+  return { total: list.length, active: list.filter((p) => p.group !== "closed").length, input: list.filter(needsInput).length, completed: list.filter((p) => p.group === "closed").length - wontdo, wontdo };
 }
 
 /** Needs-you first, then past due, then open before delivered, then newest. */

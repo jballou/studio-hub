@@ -229,6 +229,8 @@ export type Project = {
   startDate?: string;
   /** YYYY-MM-DD Jira resolved the ticket (real data, closed tickets only) */
   resolvedAt?: string;
+  /** Jira's resolution name (Done, Won't Do, Duplicate…), closed tickets only */
+  resolution?: string;
   /** brief as labelled sections, from the wizard */
   briefSections?: { label: string; value: string }[];
   /** plain-text ticket description when there is no structured brief (Jira data) */

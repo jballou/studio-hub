@@ -65,6 +65,7 @@ export function toProject(issue: JiraIssue): Project {
     statusCategory: f.status.statusCategory.key as "new" | "indeterminate" | "done",
     // undefined = this site has no usable Start date field, so nothing is flagged; "" = the field exists and is empty
     startDate: "startDate" in f ? (typeof f.startDate === "string" ? f.startDate.slice(0, 10) : "") : undefined,
+    resolution: f.resolution?.name,
     resolvedAt: typeof f.resolutiondate === "string" ? f.resolutiondate.slice(0, 10) : undefined,
     type: projectTypeOf(issue),
     // The site's Requestor field wins when it's filled in; otherwise the reporter is the requester.

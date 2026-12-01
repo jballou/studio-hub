@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
@@ -10,27 +10,14 @@ import { relativeTime } from "@/lib/myday/plan";
 const KIND: Record<string, string> = { "illustration-request-draft-v1": "Illustration request" };
 
 /** Briefs someone started and saved without sending. Resume opens the form with the answers filled in. */
-export function Drafts() {
-  const [drafts, setDrafts] = useState<Draft[] | null>(null);
-  const [now, setNow] = useState(0);
+export function Drafts({ drafts, now }: { drafts: Draft[]; now: number }) {
   const [error, setError] = useState("");
-  const load = useCallback(() => { draftsRepo.list().then((d) => { setDrafts(d); setError(""); }).catch((e: Error) => { setDrafts((v) => v ?? []); setError(e.message); }); }, []);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setNow(Date.now());
-    load();
-    window.addEventListener("drafts-changed", load);
-    return () => window.removeEventListener("drafts-changed", load);
-  }, [load]);
-
-  if (!drafts || (drafts.length === 0 && !error)) return null;
   const remove = async (d: Draft) => {
     if (!window.confirm(`Delete the draft "${d.title}"? This can't be undone.`)) return;
     try { await draftsRepo.remove(d.id); } catch (e) { setError(e instanceof Error ? e.message : "Couldn't delete that draft."); }
   };
   return (
-    <section className="mt-6" aria-labelledby="drafts-h">
-      <h2 id="drafts-h" className="mb-2 flex items-center gap-2 text-lg font-bold">Drafts <span className="text-sm font-normal text-muted">{drafts.length}</span></h2>
+    <>
       {error && <p role="alert" className="mb-2 text-sm text-bad-fg">{error}</p>}
       <ul className="card divide-y divide-line overflow-hidden">
         {drafts.map((d) => (
@@ -48,6 +35,6 @@ export function Drafts() {
           </li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }

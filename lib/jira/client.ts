@@ -105,6 +105,7 @@ export type JiraIssue = {
     description?: unknown;
     customfield_10142?: JiraUser[] | null; // "Cc" user picker
     resolutiondate?: string | null;
+    resolution?: { name: string } | null;
     /** the site's Start date field, copied here by startDateField/withStartDate */
     startDate?: string | null;
     /** the site's Requestor people field, copied here (null when empty) */
@@ -118,7 +119,7 @@ export type JiraIssue = {
  * What a list needs. Left out on purpose: the description (rich text) and the Cc people. Jira charges quota per object
  * returned, and each person counts double, so the ticket page is the only place that asks for Cc.
  */
-export const LIST_FIELDS = ["summary", "status", "issuetype", "reporter", "assignee", "duedate", "created", "resolutiondate", "parent", "labels"];
+export const LIST_FIELDS = ["summary", "status", "issuetype", "reporter", "assignee", "duedate", "created", "resolutiondate", "resolution", "parent", "labels"];
 
 /** Field-list token: "ask for the Requestor field, whatever its id is on this site". */
 const REQUESTOR_TOKEN = "@requestor";
@@ -129,7 +130,7 @@ export const BRIEF_FIELDS = [...LIST_FIELDS, "description", REQUESTOR_TOKEN];
 /** The Intake queue: a list plus the Requestor, so a ticket can be sent back to the person who asked for it. */
 export const INTAKE_FIELDS = [...LIST_FIELDS, REQUESTOR_TOKEN];
 
-export const ISSUE_FIELDS = ["summary", "status", "issuetype", "reporter", "assignee", "duedate", "created", "description", "customfield_10142", "resolutiondate", "parent", "labels"];
+export const ISSUE_FIELDS = ["summary", "status", "issuetype", "reporter", "assignee", "duedate", "created", "description", "customfield_10142", "resolutiondate", "resolution", "parent", "labels"];
 
 // Some fields have site-specific ids (Start date, Requestor), so they are found by name once and remembered, both in
 // memory and in our own store, so a fresh server instance doesn't spend a Jira call on it.

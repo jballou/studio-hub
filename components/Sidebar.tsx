@@ -29,10 +29,10 @@ const BRAND_ITEMS: { href: string; label: string; icon: IconName | "goldie" }[] 
   { href: "/brand/icons", label: "Icons", icon: "target" },
 ];
 
-type Item = { href: string; label: string; icon: IconName; match: (p: string) => boolean; /** shown to requesters (and in the demo) but not to the creative team, who work from Projects */ forRequesters?: boolean; /** shown to the creative team only */ forCreatives?: boolean; /** lets the onboarding tour point at this item */ tour?: string };
+type Item = { href: string; label: string; icon: IconName; match: (p: string) => boolean; /** shown to requesters (and in the demo) but not to the creative team, who work from Projects */ forRequesters?: boolean; /** shown to the creative team only */ forCreatives?: boolean; /** hidden from requesters, who have no daily plan of their own */ notForRequesters?: boolean; /** lets the onboarding tour point at this item */ tour?: string };
 
 const ITEMS: Item[] = [
-  { href: "/my-day", label: "My Day", icon: "layoutDashboard", match: (p) => p.startsWith("/my-day") },
+  { href: "/my-day", label: "My Day", icon: "layoutDashboard", match: (p) => p.startsWith("/my-day"), notForRequesters: true },
   { href: "/briefs", label: "My briefs", icon: "brief", match: (p) => p.startsWith("/briefs"), forRequesters: true },
   { href: "/projects", label: "Projects", icon: "folder", match: (p) => p === "/projects" || p === "/projects/new", tour: "projects" },
   { href: "/intake", label: "Intake", icon: "inbox", match: (p) => p.startsWith("/intake"), forCreatives: true },
@@ -201,7 +201,7 @@ export function Sidebar() {
         className={`sticky top-0 z-40 flex h-screen shrink-0 flex-col px-4 py-2 motion-safe:transition-[width] motion-safe:duration-150 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:w-64 max-md:bg-(--shell) max-md:shadow-xl motion-safe:max-md:transition-transform motion-safe:max-md:duration-200 ${drawer ? "" : "max-md:-translate-x-full"} ${collapsed ? "w-16" : "w-64"}`}
       >
         <div className={`mb-2 flex ${collapsed ? "flex-col items-center gap-2" : "items-center gap-2"}`}>
-          <Link href="/my-day" title="Brand Creative Hub" className={`flex min-w-0 flex-1 items-center gap-2 text-sm font-bold text-ink ${collapsed ? "justify-center" : ""}`}>
+          <Link href={me?.role === "requester" ? "/briefs" : "/my-day"} title="Brand Creative Hub" className={`flex min-w-0 flex-1 items-center gap-2 text-sm font-bold text-ink ${collapsed ? "justify-center" : ""}`}>
             <Logo size={32} />
             {!collapsed && <span className="truncate">Brand Creative Hub</span>}
           </Link>
@@ -225,7 +225,7 @@ export function Sidebar() {
             <span className={workOpen ? "" : "-rotate-90"}><Icon name="chevronDown" size={12} /></span>
           </button>
         )}
-        {(collapsed || workOpen) && <div className="flex flex-col">{ITEMS.filter((i) => (!i.forRequesters || !isJira || me?.role === "requester") && (!i.forCreatives || me?.role === "creative")).map((i) => navLink(i, i.href === "/blocking" ? waiting : undefined))}</div>}
+        {(collapsed || workOpen) && <div className="flex flex-col">{ITEMS.filter((i) => (!i.forRequesters || !isJira || me?.role === "requester") && (!i.forCreatives || me?.role === "creative") && (!i.notForRequesters || me?.role !== "requester")).map((i) => navLink(i, i.href === "/blocking" ? waiting : undefined))}</div>}
 
         {/* Brand Assets and Favorites folders share one scrolling area so a short window never pushes into the user row */}
         <div className="mt-2 min-h-0 flex-1 overflow-y-auto">

@@ -2,14 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Icon } from "@/components/ui/Icon";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { IssueIcon } from "@/components/ui/IssueIcon";
 import { Callout, StatusTag, Tag } from "@/components/ui/Tag";
 import { Logo } from "@/components/ui/Logo";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 import { isJira, projectsRepo, repo } from "@/lib/data";
 import { useMe } from "@/hooks/useMe";
-import { BRIEF_STEPS, excerpt, matchesFilter, needsInput, sortBriefs, stepIndex, summarize, type BriefFilter } from "@/lib/briefs";
+import { BRIEF_STEPS, excerpt, isWontDo, matchesFilter, needsInput, sortBriefs, stepIndex, summarize, type BriefFilter } from "@/lib/briefs";
+import { draftsRepo, type Draft } from "@/lib/data/drafts";
 import { daysBetween, localDay } from "@/lib/myday/plan";
 import { pastDueDays, pastDueWords } from "@/lib/pastdue";
 import type { Project, User } from "@/lib/types";
@@ -17,9 +18,9 @@ import { PageTitle } from "@/components/PageTitle";
 import { Drafts } from "./Drafts";
 
 const JIRA_BASE = "https://surveymonkey.atlassian.net";
-const FILTERS: { id: BriefFilter; label: string }[] = [
-  { id: "all", label: "All" }, { id: "active", label: "In progress" }, { id: "input", label: "Needs your input" }, { id: "delivered", label: "Delivered" },
-];
+type View = "grid" | "list";
+const VIEW_KEY = "my-briefs-view-v1";
+const VIEWS: { id: View; label: string; icon: IconName }[] = [{ id: "grid", label: "Grid view", icon: "layoutGrid" }, { id: "list", label: "List view", icon: "list" }];
 
 const dayLabel = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
@@ -62,14 +63,20 @@ function BriefCard({ p, today, people }: { p: Project; today: string; people: Ma
       {text && <p className="mt-2 line-clamp-2 text-sm text-n-800">{text}</p>}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <StatusTag project={p} />
+        {isWontDo(p) ? <Tag tone="neutral" icon="block">Won&apos;t do</Tag> : <StatusTag project={p} />}
         {input && <Tag tone="warn" icon="alert">{p.flag === "needs-info" ? "More info needed" : "Your feedback is needed"}</Tag>}
         {late !== null && <Tag tone="bad" icon="alert">Past due · {pastDueWords(late)}</Tag>}
         {p.flag === "blocked" && <Tag tone="bad" icon="block">Blocked</Tag>}
       </div>
 
-      <div className="mt-4"><Stepper p={p} /></div>
-      <div className="mt-2 flex justify-between text-xs text-muted"><span>{BRIEF_STEPS[0]}</span><span>{BRIEF_STEPS[BRIEF_STEPS.length - 1]}</span></div>
+      {isWontDo(p) ? (
+        <p className="mt-4 rounded-tight bg-n-150 px-4 py-2 text-sm text-muted">The creative team closed this without doing it{p.resolution ? ` (${p.resolution})` : ""}. Open it to see why.</p>
+      ) : (
+        <>
+          <div className="mt-4"><Stepper p={p} /></div>
+          <div className="mt-2 flex justify-between text-xs text-muted"><span>{BRIEF_STEPS[0]}</span><span>{BRIEF_STEPS[BRIEF_STEPS.length - 1]}</span></div>
+        </>
+      )}
 
       <div className="mt-4 flex items-center gap-4 border-t border-line pt-4 text-sm">
         {who ? (
@@ -92,21 +99,52 @@ function BriefCard({ p, today, people }: { p: Project; today: string; people: Ma
   );
 }
 
-/** A requester's home: every brief they sent, from the Hub's wizard or straight in Jira, with where each one stands. */
+/** One brief as a row: for scanning many at once. */
+function BriefRow({ p, today }: { p: Project; today: string }) {
+  const late = pastDueDays(p, today);
+  const input = needsInput(p);
+  const who = p.collaboratorNames?.[0];
+  return (
+    <li>
+      <Link href={`/projects/${p.jiraKey}`} className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 hover:bg-n-100 focus-visible:-outline-offset-2">
+        <span className="shrink-0"><IssueIcon level={p.issueType?.level ?? 0} typeName={p.issueType?.name} size={18} /></span>
+        <div className="min-w-0 flex-[1_1_16rem]">
+          <p className="truncate font-medium">{p.title}</p>
+          <p className="truncate text-xs text-muted"><span className="font-mono">{p.jiraKey}</span>{who ? ` · With ${who}` : " · Waiting to be picked up"}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {isWontDo(p) ? <Tag tone="neutral" icon="block">Won&apos;t do</Tag> : <StatusTag project={p} />}
+          {input && <Tag tone="warn" icon="alert">{p.flag === "needs-info" ? "More info needed" : "Feedback needed"}</Tag>}
+          {late !== null && <Tag tone="bad" icon="alert">Past due · {pastDueWords(late)}</Tag>}
+        </div>
+        <span className="w-36 shrink-0 text-right text-xs text-muted">{p.group === "closed" ? (p.resolvedAt ? `Finished ${dayLabel(p.resolvedAt)}` : "Finished") : p.deadline ? `Due ${dayLabel(p.deadline)}` : "No deadline"}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** A requester's home: every brief they sent, from the Hub's wizard or straight in Jira, plus the ones they saved and haven't sent. */
 export function MyBriefs() {
   const me = useMe();
   const [briefs, setBriefs] = useState<Project[] | null>(null);
+  const [drafts, setDrafts] = useState<Draft[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<BriefFilter>("all");
+  const [view, setView] = useState<View>("grid");
   const [today, setToday] = useState<string | null>(null);
+  const [now, setNow] = useState(0);
   const [users, setUsers] = useState<User[]>([]);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    /* eslint-disable react-hooks/set-state-in-effect */
     setToday(localDay());
+    setNow(Date.now());
+    try { const v = localStorage.getItem(VIEW_KEY); if (v === "grid" || v === "list") setView(v); } catch { /* storage unavailable */ }
+    /* eslint-enable react-hooks/set-state-in-effect */
     if (!isJira) repo.listUsers().then(setUsers);
   }, []);
+  const pick = (v: View) => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* storage unavailable */ } };
 
   useEffect(() => {
     if (!me) return;
@@ -115,22 +153,37 @@ export function MyBriefs() {
     return () => { live = false; };
   }, [me, tick]);
 
+  useEffect(() => {
+    const load = () => { draftsRepo.list().then(setDrafts).catch(() => {}); };
+    load();
+    window.addEventListener("drafts-changed", load);
+    return () => window.removeEventListener("drafts-changed", load);
+  }, []);
+
   const people = useMemo(() => new Map(users.map((u) => [u.id, u.name])), [users]);
   const counts = useMemo(() => summarize(briefs ?? []), [briefs]);
   const shown = useMemo(() => (today && briefs ? sortBriefs(briefs.filter((p) => matchesFilter(p, filter)), today) : []), [briefs, filter, today]);
   const first = me?.name.split(" ")[0];
 
+  const tabs: { id: BriefFilter; label: string; n: number; icon: IconName; warn?: boolean }[] = [
+    { id: "drafts", label: "Drafts", n: drafts.length, icon: "pencil" },
+    { id: "active", label: "In progress", n: counts.active, icon: "progress" },
+    { id: "input", label: "Needs your input", n: counts.input, icon: "alert", warn: true },
+    { id: "completed", label: "Completed", n: counts.completed, icon: "check" },
+    { id: "wontdo", label: "Won't do", n: counts.wontdo, icon: "block" },
+  ];
+  const nothing = briefs !== null && briefs.length === 0 && drafts.length === 0 && !error;
+
   return (
     <main className="page">
       <div className="flex flex-wrap items-end gap-4">
-        <div>
+        <div className="min-w-0 flex-1">
           <PageTitle>{first ? `${first}'s briefs` : "My briefs"}</PageTitle>
-          <p className="text-sm text-muted">Everything you&apos;ve asked the creative team for, and where it stands.</p>
+          <p className="text-sm text-muted">The requests you&apos;ve made to the creative team, and where each one stands. Everything you&apos;re on or copied on is under Projects.</p>
         </div>
       </div>
 
       <div className="mt-4"><StaleNotice /></div>
-      <Drafts />
       {error && (
         <div className="mb-4 flex flex-wrap items-center gap-4">
           <div className="min-w-0 flex-1"><Callout tone="bad" icon="alert">Couldn&apos;t load your briefs: {error}</Callout></div>
@@ -138,7 +191,7 @@ export function MyBriefs() {
         </div>
       )}
 
-      {briefs === null ? <p className="mt-6 text-sm text-muted">Loading your briefs…</p> : briefs.length === 0 && !error ? (
+      {briefs === null ? <p className="mt-6 text-sm text-muted">Loading your briefs…</p> : nothing ? (
         <section className="mt-6 rounded-loose border border-dashed border-control bg-white/70 p-12 text-center">
           <Logo size={64} className="mx-auto mb-4 shadow-md" />
           <h2 className="text-xl font-bold">No briefs yet</h2>
@@ -147,33 +200,50 @@ export function MyBriefs() {
         </section>
       ) : (
         <>
-          <div className="mt-6 grid grid-cols-3 gap-4">
-            {([["In progress", counts.active, "active"], ["Needs your input", counts.input, "input"], ["Delivered", counts.delivered, "delivered"]] as const).map(([label, n, f]) => (
-              <button key={f} onClick={() => setFilter(f)} className={`rounded-loose border bg-white p-4 text-left hover:border-brand ${filter === f ? "border-brand ring-2 ring-brand-soft" : "border-line"}`}>
-                <div className="text-sm font-bold">{label}</div>
-                <div className={`text-3xl font-bold tabular-nums ${f === "input" && n > 0 ? "text-warn-fg" : ""}`}>{n}</div>
+          <div role="tablist" aria-label="Brief status" className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+            {tabs.map((t) => (
+              <button key={t.id} role="tab" aria-selected={filter === t.id} onClick={() => setFilter(filter === t.id ? "all" : t.id)} className={`rounded-loose border bg-white p-4 text-left hover:border-brand ${filter === t.id ? "border-brand ring-2 ring-brand-soft" : "border-line"}`}>
+                <div className="flex items-center gap-2 text-sm font-bold"><Icon name={t.icon} size={14} />{t.label}</div>
+                <div className={`mt-2 text-3xl font-bold tabular-nums ${t.warn && t.n > 0 ? "text-warn-fg" : ""}`}>{t.n}</div>
               </button>
             ))}
           </div>
 
-          <div role="tablist" aria-label="Filter briefs" className="mt-6 flex flex-wrap gap-2">
-            {FILTERS.map((f) => {
-              const n = f.id === "all" ? counts.total : f.id === "active" ? counts.active : f.id === "input" ? counts.input : counts.delivered;
-              return (
-                <button key={f.id} role="tab" aria-selected={filter === f.id} onClick={() => setFilter(f.id)} className="chip">
-                  {f.label} <span className="text-muted">{n}</span>
-                </button>
-              );
-            })}
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <h2 className="text-lg font-bold">{filter === "all" ? "All briefs" : tabs.find((t) => t.id === filter)?.label}</h2>
+            {filter !== "all" && <button onClick={() => setFilter("all")} className="btn btn-sm btn-ghost text-muted"><Icon name="x" size={14} /> Show all</button>}
+            {filter !== "drafts" && (
+              <div role="radiogroup" aria-label="View" className="ml-auto flex h-12 items-center gap-2 rounded-tight border border-control bg-white px-2">
+                {VIEWS.map((v) => (
+                  <button key={v.id} role="radio" aria-checked={view === v.id} aria-label={v.label} title={v.label} onClick={() => pick(v.id)}
+                    className={`flex h-8 w-8 items-center justify-center rounded-tight ${view === v.id ? "bg-brand-soft text-brand" : "text-n-800 hover:bg-n-150"}`}>
+                    <Icon name={v.icon} size={16} />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {shown.length === 0 ? (
-            <p className="mt-6 rounded-loose border border-dashed border-control p-8 text-center text-sm text-muted">Nothing here right now.</p>
-          ) : (
-            <ul className="mt-6 grid gap-4 grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]">
+          {(filter === "all" || filter === "drafts") && (drafts.length > 0 || filter === "drafts") && (
+            <section className="mt-4" aria-label="Drafts">
+              {filter === "all" && <h3 className="mb-2 text-sm font-bold text-muted">Drafts <span className="font-normal">{drafts.length}</span></h3>}
+              {drafts.length === 0 ? (
+                <p className="rounded-loose border border-dashed border-control p-8 text-center text-sm text-muted">No drafts. While you answer a brief, choose Save draft to keep it here without sending it.</p>
+              ) : <Drafts drafts={drafts} now={now} />}
+            </section>
+          )}
+
+          {filter !== "drafts" && (shown.length === 0 ? (
+            <p className="mt-4 rounded-loose border border-dashed border-control p-8 text-center text-sm text-muted">Nothing here right now.</p>
+          ) : view === "grid" ? (
+            <ul className="mt-4 grid gap-4 grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]">
               {shown.map((p) => <BriefCard key={p.jiraKey} p={p} today={today!} people={people} />)}
             </ul>
-          )}
+          ) : (
+            <ul className="card mt-4 divide-y divide-line overflow-hidden">
+              {shown.map((p) => <BriefRow key={p.jiraKey} p={p} today={today!} />)}
+            </ul>
+          ))}
         </>
       )}
     </main>
