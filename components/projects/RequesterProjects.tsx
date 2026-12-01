@@ -36,7 +36,7 @@ function dueText(p: Project, today: string): { text: string; late: boolean } {
 
 type Unread = { from: string; at: string; count: number };
 
-function Row({ p, today, now, unread, action }: { p: Project; today: string; now: number; unread?: Unread; action: boolean }) {
+function Row({ p, today, now, unread, action, copied }: { p: Project; today: string; now: number; unread?: Unread; action: boolean; /** the person didn't submit it; they were copied on it */ copied: boolean }) {
   const due = dueText(p, today);
   return (
     <li>
@@ -48,6 +48,7 @@ function Row({ p, today, now, unread, action }: { p: Project; today: string; now
         <div className="col-start-2 row-start-1 flex flex-wrap items-center justify-end gap-2 @5xl:col-start-3 @5xl:justify-start">
           <StatusTag project={p} />
           {action && <Tag tone="warn" icon="alert">Action required</Tag>}
+          {copied && <Tag tone="neutral" icon="at" title="You were copied on this project">Copied on</Tag>}
         </div>
         <p className={`row-start-2 text-sm @5xl:col-start-2 @5xl:row-start-1 ${due.late ? "font-bold text-bad-fg" : "text-muted"}`}>{due.late && <span className="mr-2 inline-block align-[-2px]"><Icon name="alert" size={14} /></span>}{due.text}</p>
         {unread && (
@@ -78,6 +79,7 @@ export function RequesterProjects() {
   const [needAction, setNeedAction] = useState(false);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [status, setStatus] = useState("");
+  const [mine, setMine] = useState<"" | "submitted" | "copied">("");
   const [person, setPerson] = useState("");
   const [before, setBefore] = useState("");
   const [shut, setShut] = useState<Record<string, boolean>>({ closed: true });
@@ -103,6 +105,8 @@ export function RequesterProjects() {
 
   const all = useMemo(() => [...(open ?? []), ...(closed ?? [])], [open, closed]);
   const needs = (p: Project) => p.actionRequired || actionKeys.has(p.jiraKey);
+  // Submitted = the person created it (they are its reporter). Anything else they can see, they were copied on.
+  const isCopied = (p: Project) => !!me && p.requesterId !== me.id;
   const hasUnread = (p: Project) => !!unread[p.jiraKey] || p.newComments > 0;
   const unreadOf = (p: Project): Unread | undefined => unread[p.jiraKey] ?? (p.newComments > 0 ? { from: "New activity", at: new Date().toISOString(), count: p.newComments } : undefined);
   const statuses = useMemo(() => [...new Set(all.map((p) => p.statusName ?? p.stage))].sort(), [all]);
@@ -115,9 +119,9 @@ export function RequesterProjects() {
 
   const term = q.trim().toLowerCase();
   const shown = useMemo(() => all.filter((p) =>
-    (!needAction || needs(p)) && (!unreadOnly || hasUnread(p)) && (!status || (p.statusName ?? p.stage) === status) &&
+    (!mine || (mine === "copied") === isCopied(p)) && (!needAction || needs(p)) && (!unreadOnly || hasUnread(p)) && (!status || (p.statusName ?? p.stage) === status) &&
     (!person || p.assigneeId === person || p.requesterId === person || p.collaboratorIds.includes(person)) && (!before || (p.deadline && p.deadline <= before)) &&
-    (!term || p.title.toLowerCase().includes(term) || p.jiraKey.toLowerCase().includes(term))), [all, needAction, unreadOnly, status, person, before, term, actionKeys, unread]); // eslint-disable-line react-hooks/exhaustive-deps
+    (!term || p.title.toLowerCase().includes(term) || p.jiraKey.toLowerCase().includes(term))), [all, mine, me, needAction, unreadOnly, status, person, before, term, actionKeys, unread]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const groups = useMemo(() => {
     if (by === "status") return GROUPS.map((g) => ({ id: g.id as string, label: g.label, rows: shown.filter((p) => p.group === g.id), collapsible: g.id === "closed" }));
@@ -142,6 +146,9 @@ export function RequesterProjects() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <button onClick={() => setNeedAction(!needAction)} aria-pressed={needAction} className="chip">Action required{actionCount > 0 && <span className="rounded-round bg-warn-bg px-2 text-xs text-warn-fg">{actionCount}</span>}</button>
         <button onClick={() => setUnreadOnly(!unreadOnly)} aria-pressed={unreadOnly} className="chip">Unread messages{unreadCount > 0 && <span className="rounded-round bg-info-bg px-2 text-xs text-info-fg">{unreadCount}</span>}</button>
+        <FilterPill label="Project" value={mine === "submitted" ? "Submitted by me" : mine === "copied" ? "Copied on" : ""} onClear={() => setMine("")}>
+          {(close) => ([["submitted", "Submitted by me"], ["copied", "Copied on"]] as const).map(([id, label]) => <FilterOption key={id} label={label} selected={mine === id} onSelect={() => { setMine(id); close(); }} />)}
+        </FilterPill>
         <FilterPill label="Status" value={status} onClear={() => setStatus("")}>
           {(close) => statuses.map((s) => <FilterOption key={s} label={s} selected={status === s} onSelect={() => { setStatus(s); close(); }} />)}
         </FilterPill>
@@ -199,7 +206,7 @@ export function RequesterProjects() {
                       </h2>
                       {!folded && (g.rows.length === 0 ? <p className="pl-6 text-sm text-muted">Nothing here.</p> : (
                         <ul className="card @container divide-y divide-line overflow-hidden">
-                          {g.rows.map((p) => <Row key={p.id} p={p} today={today} now={now} unread={unreadOf(p)} action={needs(p)} />)}
+                          {g.rows.map((p) => <Row key={p.id} p={p} today={today} now={now} unread={unreadOf(p)} action={needs(p)} copied={isCopied(p)} />)}
                         </ul>
                       ))}
                     </section>
