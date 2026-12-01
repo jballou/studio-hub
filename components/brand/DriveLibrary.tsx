@@ -213,7 +213,7 @@ export function DriveLibrary({ kind, title, action, noMatch }: { kind: Kind; tit
 
       {term && found?.q === term && <p className="mb-4 text-sm text-muted" role="status">{files.length} {files.length === 1 ? "result" : "results"} for “{term}” across all folders</p>}
 
-      {trail.length === 1 && !tagFilter && !q && <InspirationWall kind={kind} onOpen={(i) => setOpen({ ...i, folder: false })} />}
+      {trail.length === 1 && !tagFilter && !q && <InspirationWall fit={files.length === 0} kind={kind} onOpen={(i) => setOpen({ ...i, folder: false })} />}
 
       {files.length > 0 && view !== "list" && (
         <ul className={`grid gap-4 ${view === "large" ? "grid-cols-[repeat(auto-fill,minmax(22rem,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]"}`}>

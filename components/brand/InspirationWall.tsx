@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LoadingImg } from "@/components/ui/LoadingImg";
 
 export type WallItem = { id: string; name: string; mimeType: string; size?: number; width?: number; height?: number };
@@ -10,8 +10,11 @@ type Kind = "photos" | "illustrations";
 // Eight tiles that fill a 4 x 4 block exactly, so the grid has no gaps.
 const SHAPES = ["md:col-span-2 md:row-span-2", "md:row-span-2", "", "", "md:row-span-2", "md:col-span-2 md:row-span-2", "", ""];
 
-export function InspirationWall({ kind, onOpen }: { kind: Kind; onOpen: (i: WallItem) => void }) {
+/** `fit`: nothing follows the wall, so on wide screens it stretches down to the bottom of the window and the page doesn't scroll. */
+export function InspirationWall({ kind, onOpen, fit = false }: { kind: Kind; onOpen: (i: WallItem) => void; fit?: boolean }) {
   const [items, setItems] = useState<WallItem[] | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
   useEffect(() => {
     fetch(`/api/brand/drive/wall?kind=${kind}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -19,10 +22,28 @@ export function InspirationWall({ kind, onOpen }: { kind: Kind; onOpen: (i: Wall
       .catch(() => setItems([]));
   }, [kind]);
 
-  if (!items || items.length < 8) return null;
+  const ready = !!items && items.length >= 8;
+  useEffect(() => {
+    if (!fit || !ready) { setHeight(null); return; }
+    const measure = () => {
+      const el = list.current;
+      if (!el || window.innerWidth < 768) { setHeight(null); return; }
+      // Down to 18px above the bottom of the window (the panel's own margin and border take the rest), never shorter than 4 rows of 9rem.
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      setHeight(Math.max(Math.round(window.innerHeight - 18 - top), 4 * 144 + 3 * 8));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.documentElement);
+    window.addEventListener("resize", measure);
+    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
+  }, [fit, ready]);
+
+  if (!ready || !items) return null;
+  const fitted = fit && height !== null;
   return (
-    <section aria-label="Inspiration" className="mb-8">
-      <ul className="-mx-4 grid auto-rows-[14rem] grid-cols-2 grid-flow-dense gap-2 md:-mx-8 md:auto-rows-[16rem] md:grid-cols-4">
+    <section aria-label="Inspiration" className={fit ? "mb-8 md:-mb-6" : "mb-8"}>
+      <ul ref={list} style={fitted ? { height } : undefined} className={`${fitted ? "md:grid-rows-4 " : ""}-mx-4 grid auto-rows-[14rem] grid-cols-2 grid-flow-dense gap-2 md:-mx-8 md:auto-rows-[16rem] md:grid-cols-4`}>
         {items.map((i, n) => (
           <li key={i.id} className={`${SHAPES[n % SHAPES.length]} motion-safe:animate-[wall-in_480ms_ease-out_both]`} style={{ animationDelay: `${n * 60}ms` }}>
             <button onClick={() => onOpen(i)} aria-label={`Preview ${i.name}`} className={`group relative block h-full w-full overflow-hidden rounded-tight ${i.mimeType === "image/png" ? "checker" : "bg-n-150"}`}>
