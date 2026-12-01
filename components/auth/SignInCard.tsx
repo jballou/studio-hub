@@ -7,7 +7,7 @@ import { ShaderBackground } from "./ShaderBackground";
 const DOMAIN = "@surveymonkey.com";
 
 /** Centered sign-in card over the animated background. The only thing asked is a work email; Atlassian confirms it's really you. */
-export function SignInCard({ action, error, callbackUrl }: { action: (formData: FormData) => void | Promise<void>; error?: string; callbackUrl: string }) {
+export function SignInCard({ action, error, callbackUrl, site }: { action: (formData: FormData) => void | Promise<void>; error?: string; callbackUrl: string; /** The Jira site people must pick on Atlassian's screen, for example surveymonkey.atlassian.net */ site?: string }) {
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
   const clean = email.trim().toLowerCase();
@@ -48,6 +48,12 @@ export function SignInCard({ action, error, callbackUrl }: { action: (formData: 
             </p>
             <button className="btn btn-lg btn-primary mt-4 w-full focus-visible:outline-offset-4">Continue</button>
           </form>
+
+          {site && (
+            <p className="mt-4 rounded-tight border border-info-line bg-info-bg px-4 py-2 text-sm text-info-fg">
+              On Atlassian&apos;s screen, under &quot;Install app on&quot;, choose <b className="select-all">{site}</b>. Not the sandbox site.
+            </p>
+          )}
 
           <p className="mt-6 text-center text-xs text-muted">Atlassian will ask you to confirm it&apos;s you. Right after, you can optionally connect Google Calendar and Tasks.</p>
         </div>
