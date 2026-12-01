@@ -84,12 +84,25 @@ export async function leadSession(req: Request): Promise<JiraSession> {
   return s;
 }
 
-/** JQL fragment limiting requesters to tickets they are on. Creatives see the whole project. */
+/**
+ * JQL fragment limiting requesters to the tickets they submitted (reporter) or are copied on (the Cc field).
+ * Creatives see the whole project. Being assigned or watching a ticket does not give a requester access.
+ */
 export function visibilityClause(role: "creative" | "requester", withCc: boolean): string {
   if (role === "creative") return "";
-  const parts = ["reporter = currentUser()", "assignee = currentUser()", "watcher = currentUser()"];
+  const parts = ["reporter = currentUser()"];
   if (withCc) parts.push("cf[10142] = currentUser()");
   return `(${parts.join(" OR ")})`;
+}
+
+/** Runs a search that includes the Cc field; if this Jira site can't search that field (a 400), runs it again without. */
+export async function withCcFallback<T>(run: (withCc: boolean) => Promise<T>): Promise<T> {
+  try {
+    return await run(true);
+  } catch (e) {
+    if (!(e instanceof JiraError) || e.status !== 400) throw e;
+    return run(false);
+  }
 }
 
 export function errorResponse(e: unknown): Response {

@@ -1,7 +1,7 @@
 import { recentIssueComments, searchIssues } from "./client";
 import { PROJECT_KEY } from "./map";
 import type { JiraSession } from "./session";
-import { visibilityClause } from "./session";
+import { visibilityClause, withCcFallback } from "./session";
 import { claimCommentCheck, finishCommentCheck, notify } from "@/lib/store/notifications";
 
 /**
@@ -16,10 +16,9 @@ export async function syncCommentNotifications(s: JiraSession): Promise<void> {
   try {
     // Relative minutes keep this free of time-zone guesses; capped at a week.
     const minutes = Math.min(10_080, Math.ceil((Date.now() - +new Date(claim.since)) / 60_000) + 1);
-    const vis = visibilityClause(s.role, false);
     const mine = "(assignee = currentUser() OR reporter = currentUser() OR watcher = currentUser())";
-    const jql = `project = ${PROJECT_KEY} AND ${mine}${vis ? ` AND ${vis}` : ""} AND updated >= -${minutes}m ORDER BY updated DESC`;
-    const issues = await searchIssues(s.auth, jql, ["summary"], 10);
+    const jqlFor = (cc: boolean) => { const vis = visibilityClause(s.role, cc); return `project = ${PROJECT_KEY} AND ${mine}${vis ? ` AND ${vis}` : ""} AND updated >= -${minutes}m ORDER BY updated DESC`; };
+    const issues = await withCcFallback((cc) => searchIssues(s.auth, jqlFor(cc), ["summary"], 10));
     for (const issue of issues) {
       const fresh = (await recentIssueComments(s.auth, issue.key)).filter((c) =>
         c.created > claim.since && c.author?.accountId !== s.accountId && (s.role !== "requester" || c.jsdPublic !== false));
