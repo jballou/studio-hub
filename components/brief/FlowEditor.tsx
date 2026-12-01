@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseButton } from "@/components/ui/CloseButton";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Callout, Tag } from "@/components/ui/Tag";
 import { flowRepo, type FlowVersion } from "@/lib/data";
@@ -192,7 +192,7 @@ export function FlowEditor() {
               <p className="text-sm font-bold">Preview{dirty ? " (with your unsaved changes)" : ""}</p>
               <CloseButton onClick={() => setPreview(false)} label="Close preview" className="ml-auto" />
             </div>
-            <div className="overflow-y-auto"><BriefWizard flow={draft} preview /></div>
+            <div className="overflow-y-auto"><Suspense fallback={null}><BriefWizard flow={draft} preview /></Suspense></div>
           </div>
         </div>
       )}

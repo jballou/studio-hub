@@ -16,6 +16,7 @@ import { localDay } from "@/lib/myday/plan";
 import { relativeTime } from "@/lib/myday/plan";
 import type { Project, ProjectGroup } from "@/lib/types";
 
+const CLOSED_LIMIT = 100;
 const GROUPS: { id: ProjectGroup; label: string }[] = [{ id: "open", label: "Open" }, { id: "ideas", label: "Ideas" }, { id: "closed", label: "Closed" }];
 const shortDate = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const dayDiff = (iso: string, today: string) => Math.round((Date.parse(`${iso}T12:00:00`) - Date.parse(`${today}T12:00:00`)) / 86_400_000);
@@ -82,7 +83,7 @@ export function RequesterProjects() {
   const [mine, setMine] = useState<"" | "submitted" | "copied">("");
   const [person, setPerson] = useState("");
   const [before, setBefore] = useState("");
-  const [shut, setShut] = useState<Record<string, boolean>>({ closed: true });
+  const [shut, setShut] = useState<Record<string, boolean>>({});
   const [unread, setUnread] = useState<Record<string, Unread>>({});
   const [actionKeys, setActionKeys] = useState<Set<string>>(new Set());
 
@@ -90,7 +91,7 @@ export function RequesterProjects() {
   useEffect(() => {
     if (!me) return;
     let live = true;
-    Promise.all([projectsRepo.listProjects(me.id, "mine", "open"), projectsRepo.listProjects(me.id, "mine", "closed")])
+    Promise.all([projectsRepo.listProjects(me.id, "mine", "open"), projectsRepo.listProjects(me.id, "mine", "closed", CLOSED_LIMIT)])
       .then(([o, c]) => { if (live) { setOpen(o); setClosed(c); setError(""); } })
       .catch((e: Error) => { if (live) { setError(e.message); setOpen((v) => v ?? []); setClosed((v) => v ?? []); } });
     notificationsRepo.list().then((inbox) => {
@@ -204,6 +205,7 @@ export function RequesterProjects() {
                           <Icon name={folded ? "chevronRight" : "chevronDown"} size={14} />{g.label}<span className="font-normal text-muted">{g.rows.length}</span>
                         </button>
                       </h2>
+                      {!folded && g.id === "closed" && (closed?.length ?? 0) >= CLOSED_LIMIT && <p className="mb-2 pl-6 text-xs text-muted">Showing your {CLOSED_LIMIT} most recently closed projects. Search finds older ones.</p>}
                       {!folded && (g.rows.length === 0 ? <p className="pl-6 text-sm text-muted">Nothing here.</p> : (
                         <ul className="card @container divide-y divide-line overflow-hidden">
                           {g.rows.map((p) => <Row key={p.id} p={p} today={today} now={now} unread={unreadOf(p)} action={needs(p)} copied={isCopied(p)} />)}

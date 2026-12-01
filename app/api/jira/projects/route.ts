@@ -18,7 +18,9 @@ export async function GET(req: Request) {
     const mineOnly = url.searchParams.get("scope") === "mine" && s.role === "creative";
 
     // Listing hides old closed work (an admin setting). Searching by key or title still finds everything.
-    const { projectLookbackDays } = await getSettings();
+    // Requesters have few tickets and want to see all of their finished ones, so the look-back window (a speed-up for the creative team's big lists) is at least two years for them.
+    const { projectLookbackDays: setDays } = await getSettings();
+    const projectLookbackDays = s.role === "requester" ? Math.max(setDays, 730) : setDays;
     const build = (withCc: boolean) => {
       const parts = [`project = ${PROJECT_KEY}`];
       const vis = visibilityClause(s.role, withCc);

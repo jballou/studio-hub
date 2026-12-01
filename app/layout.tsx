@@ -35,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="paper flex min-w-0 flex-1 flex-col">{children}</div>
         </div>
         <Tour />
-        <UsageTracker />
+        <Suspense fallback={null}><UsageTracker /></Suspense>
         <PreviewBanner />
         <MovedNotice />
       </body>

@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Callout } from "@/components/ui/Tag";
 import { Logo } from "@/components/ui/Logo";
 import { flowRepo, projectsRepo } from "@/lib/data";
+import { draftsRepo } from "@/lib/data/drafts";
 import { display, interpolate, walk, type AnswerValue, type Answers, type Flow, type QNode } from "@/lib/brief/flow";
 import { toSubmission } from "@/lib/brief/submit";
 import { NO_KR_LABEL } from "@/lib/okr/label";
@@ -53,6 +55,10 @@ export function BriefWizard({ flow: flowProp, preview = false, parentKey, headin
   const [created, setCreated] = useState<string | null>(null);
   const [resumed, setResumed] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  // A brief saved without sending ("Save draft"). Opened again from My briefs with ?draft=<id>.
+  const draftParam = useSearchParams().get("draft");
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
   const flow = flowProp ?? loaded;
 
@@ -65,7 +71,7 @@ export function BriefWizard({ flow: flowProp, preview = false, parentKey, headin
 
   // Pick up a saved draft (not in preview), so closing the tab doesn't lose the answers.
   useEffect(() => {
-    if (preview) return;
+    if (preview || draftParam) return;
     try {
       const raw = localStorage.getItem(draftKey);
       if (raw) {
@@ -77,11 +83,47 @@ export function BriefWizard({ flow: flowProp, preview = false, parentKey, headin
         }
       }
     } catch { /* ignore a bad draft */ }
-  }, [preview, draftKey]);
+  }, [preview, draftKey, draftParam]);
+  useEffect(() => {
+    if (preview || !draftParam) return;
+    let live = true;
+    draftsRepo.get(draftParam).then((d) => {
+      if (!live) return;
+      if (!d) { setError("That draft isn't there any more. It may have been sent or deleted."); return; }
+      setAnswers(d.answers as Answers);
+      setDraftId(d.id);
+      setSaved("saved");
+    }).catch((e: Error) => { if (live) setError(e.message); });
+    return () => { live = false; };
+  }, [preview, draftParam]);
   useEffect(() => {
     if (preview || created) return;
     try { localStorage.setItem(draftKey, JSON.stringify(answers)); } catch { /* storage unavailable */ }
   }, [answers, preview, created, draftKey]);
+
+  const lastSaved = useRef("");
+  const saveDraftNow = async (a: Answers = answers) => {
+    setSaved("saving");
+    try {
+      const title = typeof a.title === "string" && a.title.trim() ? a.title.trim() : "Untitled brief";
+      const d = await draftsRepo.save({ id: draftId ?? undefined, kind: draftKey, title, answers: a as Record<string, unknown> });
+      lastSaved.current = JSON.stringify(a);
+      setDraftId(d.id);
+      setSaved("saved");
+    } catch (e) {
+      setSaved("error");
+      setError(e instanceof Error ? e.message : "Couldn't save the draft.");
+    }
+  };
+  // Once a draft exists, later changes are saved on their own a moment after you stop typing.
+  useEffect(() => {
+    if (preview || created || !draftId) return;
+    const json = JSON.stringify(answers);
+    if (!lastSaved.current) { lastSaved.current = json; return; }
+    if (json === lastSaved.current) return;
+    const t = setTimeout(() => { void saveDraftNow(answers); }, 1200);
+    return () => clearTimeout(t);
+  }, [answers, draftId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const w = useMemo(() => (flow ? walk(flow, answers) : null), [flow, answers]);
   const answeredCount = w?.path.length ?? 0;
@@ -90,7 +132,7 @@ export function BriefWizard({ flow: flowProp, preview = false, parentKey, headin
   if (!flow || !w) return <p className="p-8 text-sm text-muted">{error ?? "Loading…"}</p>;
 
   const answer = (node: QNode, v: AnswerValue) => { setAnswers((a) => ({ ...a, [node.field]: v })); setEditing(null); setError(null); };
-  const startOver = () => { setAnswers({}); setEditing(null); setResumed(false); setError(null); try { localStorage.removeItem(draftKey); } catch { /* ignore */ } };
+  const startOver = () => { if (draftId) { void draftsRepo.remove(draftId).catch(() => {}); setDraftId(null); setSaved("idle"); lastSaved.current = ""; } setAnswers({}); setEditing(null); setResumed(false); setError(null); try { localStorage.removeItem(draftKey); } catch { /* ignore */ } };
   const q = (n: QNode) => interpolate(n.prompt, flow, answers);
 
   const submit = async () => {
@@ -101,6 +143,7 @@ export function BriefWizard({ flow: flowProp, preview = false, parentKey, headin
       const krLabel = kr === NO_KR ? NO_KR_LABEL : kr;
       const res = await projectsRepo.createBrief(krLabel ? { ...base, labels: [...(base.labels ?? []), krLabel] } : base, "u-riley");
       try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
+      if (draftId) await draftsRepo.remove(draftId).catch(() => {});
       setCreated(res.jiraKey);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't create the ticket.");
@@ -130,11 +173,17 @@ export function BriefWizard({ flow: flowProp, preview = false, parentKey, headin
       {!preview && (
         <div className="mb-6 flex items-center gap-4">
           <PageTitle>{heading}</PageTitle>
-          {answeredCount > 0 && <button onClick={startOver} className="ml-auto text-sm font-medium text-muted hover:underline">Start over</button>}
+          {answeredCount > 0 && (
+            <div className="ml-auto flex items-center gap-4">
+              <span role="status" className="text-xs text-muted">{saved === "saving" ? "Saving…" : saved === "saved" ? "Draft saved" : ""}</span>
+              <button onClick={() => void saveDraftNow()} disabled={saved === "saving"} className="btn btn-sm btn-secondary">Save draft</button>
+              <button onClick={startOver} className="text-sm font-medium text-muted hover:underline">Start over</button>
+            </div>
+          )}
         </div>
       )}
       {before && !preview && <div className="mb-6">{before}</div>}
-      {resumed && !preview && answeredCount > 0 && <div className="mb-4"><Callout tone="info" icon="check">Picked up where you left off. Your answers are saved on this device.</Callout></div>}
+      {resumed && !preview && answeredCount > 0 && <div className="mb-4"><Callout tone="info" icon="check">Picked up where you left off. Your answers are saved on this device. Use Save draft to keep them in My briefs.</Callout></div>}
 
       <div className="space-y-4" aria-live="polite">
         {w.path.map((n) => (
