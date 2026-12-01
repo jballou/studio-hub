@@ -1,4 +1,5 @@
 import type { Block, JiraSync, Person, Project } from "@/lib/types";
+import { switchRepo } from "./preview";
 import { isJira } from "./mode";
 
 export type TargetStatus = { name: string; category: "new" | "indeterminate" | "done" };
@@ -106,4 +107,4 @@ const demoBlocks: BlocksRepo = {
   },
 };
 
-export const blocksRepo: BlocksRepo = isJira ? jiraBlocks : demoBlocks;
+export const blocksRepo: BlocksRepo = isJira ? switchRepo(jiraBlocks, demoBlocks) : demoBlocks;

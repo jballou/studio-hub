@@ -1,4 +1,5 @@
 import type { AppNotification } from "@/lib/types";
+import { switchRepo } from "./preview";
 import { isJira } from "./mode";
 
 export type Inbox = { items: AppNotification[]; unread: number };
@@ -46,4 +47,4 @@ const mock: NotificationsRepo = {
   },
 };
 
-export const notificationsRepo: NotificationsRepo = isJira ? real : mock;
+export const notificationsRepo: NotificationsRepo = isJira ? switchRepo(real, mock) : mock;

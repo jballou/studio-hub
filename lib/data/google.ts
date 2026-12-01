@@ -1,4 +1,5 @@
 import type { DayEvent } from "@/lib/myday/plan";
+import { switchRepo } from "./preview";
 import { isJira } from "./mode";
 
 export type GoogleStatus = { configured: boolean; connected: boolean; googleEmail?: string; broken?: boolean };
@@ -46,4 +47,4 @@ const demoGoogle: GoogleRepo = {
   async disconnect() {},
 };
 
-export const googleRepo: GoogleRepo = isJira ? jiraGoogle : demoGoogle;
+export const googleRepo: GoogleRepo = isJira ? switchRepo(jiraGoogle, demoGoogle) : demoGoogle;

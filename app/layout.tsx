@@ -6,6 +6,7 @@ import { TopBar } from "@/components/Shell";
 import { SegIndicator } from "@/components/SegIndicator";
 import { Tour } from "@/components/Tour";
 import { UsageTracker } from "@/components/UsageTracker";
+import { PreviewBanner } from "@/components/PreviewBanner";
 import { MovedNotice } from "@/components/MovedNotice";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
         <Tour />
         <UsageTracker />
+        <PreviewBanner />
         <MovedNotice />
       </body>
     </html>

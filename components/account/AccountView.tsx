@@ -7,6 +7,7 @@ import { Avatar } from "@/components/review/Avatar";
 import { googleRepo, isJira, type GoogleStatus } from "@/lib/data";
 import { useMe } from "@/hooks/useMe";
 import { setSounds, soundsOn } from "@/lib/sfx";
+import { setPreview } from "@/lib/data/preview";
 import { DepartmentField } from "@/components/account/DepartmentField";
 import { PageTitle } from "@/components/PageTitle";
 import { removeAvatar, uploadAvatar, useAvatarUrl } from "@/lib/avatars";
@@ -103,6 +104,13 @@ export function AccountView() {
               : <Tag tone="warn" icon="alert">Not set up yet. Ask an admin.</Tag>}
           </div>
         </Section>
+
+        {me?.isAdmin && (
+          <Section icon="eye" title="Admin tools">
+            <p className="text-sm text-muted">See the Hub the way a requester does: only their menu, their Projects page and made-up projects. Nothing real is shown or changed, and you can leave at any time from the bar at the bottom of the page.</p>
+            <button onClick={() => setPreview(true)} className="btn btn-md btn-secondary mt-4"><Icon name="eye" size={16} /> View as a requester</button>
+          </Section>
+        )}
       </div>
     </main>
   );

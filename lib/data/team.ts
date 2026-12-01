@@ -1,4 +1,5 @@
 import type { Person, Project } from "@/lib/types";
+import { switchRepo } from "./preview";
 import { isJira } from "./mode";
 import { mockProjects } from "./projects";
 
@@ -34,4 +35,4 @@ const mock: TeamRepo = {
   members: async () => MOCK_MEMBERS,
 };
 
-export const teamRepo: TeamRepo = isJira ? real : mock;
+export const teamRepo: TeamRepo = isJira ? switchRepo(real, mock) : mock;

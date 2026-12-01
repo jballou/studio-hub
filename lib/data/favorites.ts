@@ -1,4 +1,5 @@
 import { isJira } from "./mode";
+import { switchRepo } from "./preview";
 
 export type Favorite = { key: string; title: string; addedAt: string };
 
@@ -37,4 +38,4 @@ const demoFavorites: FavoritesRepo = {
   },
 };
 
-export const favoritesRepo: FavoritesRepo = isJira ? jiraFavorites : demoFavorites;
+export const favoritesRepo: FavoritesRepo = isJira ? switchRepo(jiraFavorites, demoFavorites) : demoFavorites;

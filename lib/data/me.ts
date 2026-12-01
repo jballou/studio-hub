@@ -1,6 +1,7 @@
 // A person's private notes, weekly reports and weekly interview. Real mode talks to /api/me/*; demo mode keeps everything
 // in this browser's localStorage and drafts from a small made-up week, so the screens can be tried without signing in.
 import { findGaps, plainNext, MAX_QUESTIONS, type NextQuestion, type Turn } from "@/lib/me/interview";
+import { switchRepo } from "./preview";
 import { draftFromSignals } from "@/lib/me/reportDraft";
 import { weekWindow } from "@/lib/me/week";
 import type { WeekSignals } from "@/lib/me/signals";
@@ -132,4 +133,4 @@ const demo: MeRepo = {
   },
 };
 
-export const meRepo: MeRepo = isJira ? real : demo;
+export const meRepo: MeRepo = isJira ? switchRepo(real, demo) : demo;

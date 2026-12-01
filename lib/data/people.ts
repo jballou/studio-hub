@@ -1,4 +1,5 @@
 import type { Person } from "@/lib/types";
+import { switchRepo } from "./preview";
 import { isJira } from "./mode";
 import { mockRepo } from "./mock";
 
@@ -34,4 +35,4 @@ const jiraPeople: PeopleRepo = {
   },
 };
 
-export const peopleRepo: PeopleRepo = isJira ? jiraPeople : mockPeople;
+export const peopleRepo: PeopleRepo = isJira ? switchRepo(jiraPeople, mockPeople) : mockPeople;

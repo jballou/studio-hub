@@ -1,4 +1,5 @@
 import { DEFAULT_FLOW } from "@/lib/brief/defaultFlow";
+import { switchRepo } from "./preview";
 import { validateFlow, type Flow } from "@/lib/brief/flow";
 import { isJira } from "./mode";
 
@@ -63,4 +64,4 @@ const demoFlow: FlowRepo = {
   async reset() { return publish(read(), DEFAULT_FLOW); },
 };
 
-export const flowRepo: FlowRepo = isJira ? jiraFlow : demoFlow;
+export const flowRepo: FlowRepo = isJira ? switchRepo(jiraFlow, demoFlow) : demoFlow;

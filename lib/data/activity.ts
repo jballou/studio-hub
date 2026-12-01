@@ -1,4 +1,5 @@
 import { isJira } from "./mode";
+import { switchRepo } from "./preview";
 
 export type ActivityItem = { id: string; key: string; title: string; who: string; whoId?: string; mine: boolean; what: string; at: string };
 
@@ -26,4 +27,4 @@ const demoActivity: ActivityRepo = {
   },
 };
 
-export const activityRepo: ActivityRepo = isJira ? jiraActivity : demoActivity;
+export const activityRepo: ActivityRepo = isJira ? switchRepo(jiraActivity, demoActivity) : demoActivity;

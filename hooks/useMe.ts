@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { isJira } from "@/lib/data/mode";
+import { isPreview, PREVIEW_ME } from "@/lib/data/preview";
 
 export type Me = { id: string; name: string; email?: string; role: "creative" | "requester"; isAdmin: boolean; isLead: boolean; department?: string };
 
@@ -25,6 +26,9 @@ function loadMe(): Promise<Me | null> {
 export function useMe(): Me | null {
   const [me, setMe] = useState<Me | null>(isJira ? null : DEMO);
   useEffect(() => {
+    // An admin looking at the Hub as a requester (see Account) sees a made-up requester.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (isPreview()) { setMe(PREVIEW_ME); return; }
     if (!isJira) return;
     let live = true;
     loadMe().then((m) => { if (live && m) setMe(m); });

@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS, parseLookback, type Settings } from "@/lib/settings";
+import { switchRepo } from "./preview";
 import { isJira } from "./mode";
 
 export interface SettingsRepo {
@@ -35,4 +36,4 @@ const demoSettings: SettingsRepo = {
   },
 };
 
-export const settingsRepo: SettingsRepo = isJira ? jiraSettings : demoSettings;
+export const settingsRepo: SettingsRepo = isJira ? switchRepo(jiraSettings, demoSettings) : demoSettings;

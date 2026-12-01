@@ -1,4 +1,5 @@
 import { parseFigmaLink, type FigmaFile } from "@/lib/figma";
+import { switchRepo } from "./preview";
 import { isJira } from "./mode";
 
 export type FramesResult =
@@ -56,4 +57,4 @@ const demoFigma: FigmaRepo = {
   },
 };
 
-export const figmaRepo: FigmaRepo = isJira ? jiraFigma : demoFigma;
+export const figmaRepo: FigmaRepo = isJira ? switchRepo(jiraFigma, demoFigma) : demoFigma;

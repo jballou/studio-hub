@@ -43,8 +43,8 @@ const TYPES: ProjectType[] = isJira
   ? ["Graphic", "Video", "Web", "Copy", "Campaign", "Other"]
   : ["Social", "Video", "Print", "Web"];
 
-function CalendarMode({ projects, mode }: { projects: Project[]; mode: "month" | "week" }) {
-  const [cursor, setCursor] = useState(() => new Date("2026-10-26T00:00:00"));
+export function CalendarMode({ projects, mode, startAt }: { projects: Project[]; mode: "month" | "week"; /** YYYY-MM-DD to open on (defaults to a fixed demo date) */ startAt?: string }) {
+  const [cursor, setCursor] = useState(() => new Date(`${startAt ?? "2026-10-26"}T00:00:00`));
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
   const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

@@ -1,4 +1,5 @@
 import type { PersonalTask } from "@/lib/types";
+import { switchRepo } from "./preview";
 import { isJira } from "./mode";
 
 export type TaskDraft = { title: string; notes?: string; date?: string; time?: string; tz?: string; lane?: PersonalTask["lane"] };
@@ -68,4 +69,4 @@ const demoTasks: TasksRepo = {
   },
 };
 
-export const tasksRepo: TasksRepo = isJira ? jiraTasks : demoTasks;
+export const tasksRepo: TasksRepo = isJira ? switchRepo(jiraTasks, demoTasks) : demoTasks;

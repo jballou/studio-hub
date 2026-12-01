@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { isJira } from "@/lib/data/mode";
+import { isPreview } from "@/lib/data/preview";
 
 const SESSION_KEY = "hub-session";
 
@@ -22,7 +23,7 @@ function send(body: unknown) {
 export function UsageTracker() {
   const pathname = usePathname();
   useEffect(() => {
-    if (!isJira || /^\/(signin|welcome)/.test(pathname)) return;
+    if (!isJira || isPreview() || /^\/(signin|welcome)/.test(pathname)) return;
     let counted = false;
     let shown = document.visibilityState === "visible";
     let since = performance.now();

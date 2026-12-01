@@ -1,10 +1,11 @@
 import { mockRepo } from "./mock";
+import { switchRepo } from "./preview";
 import { apiRepo } from "./reviewApi";
 import { isJira as realMode } from "./mode";
 import type { ReviewRepo } from "./repo";
 
 // Swap for the Drizzle/Jira adapter once auth and DB land (Days 3-6).
-export const repo: ReviewRepo = realMode ? apiRepo : mockRepo;
+export const repo: ReviewRepo = realMode ? switchRepo(apiRepo, mockRepo) : mockRepo;
 export { mockControls } from "./mock";
 import { isJira } from "./mode";
 import { jiraProjects } from "./jira";
@@ -12,7 +13,7 @@ import { mockProjects } from "./projects";
 import type { ProjectsRepo } from "./projects";
 
 /** Mock demo data by default; real Jira when NEXT_PUBLIC_DATA_SOURCE=jira. */
-export const projectsRepo: ProjectsRepo = isJira ? jiraProjects : mockProjects;
+export const projectsRepo: ProjectsRepo = isJira ? switchRepo(jiraProjects, mockProjects) : mockProjects;
 export { isJira };
 
 export { peopleRepo, knownPeople } from "./people";
