@@ -64,7 +64,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
           if (e.key === "Enter") go(hits[active]);
         }}
       >
-        <div className="rounded-loose border border-line bg-white p-4 shadow-xl">
+        <div className="rounded-tight border border-line bg-white p-4 shadow-xl">
           <label htmlFor="search-input" className="mb-2 block text-xs font-medium text-muted">Search</label>
           <div className="relative">
             <input
@@ -75,7 +75,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
               onChange={(e) => { setQ(e.target.value); setActive(0); }}
               placeholder="Search projects and designs"
               autoComplete="off"
-              className="block h-12 w-full rounded-tight border border-control bg-white pl-4 pr-12 text-sm"
+              className="block h-12 w-full rounded-tight border border-control bg-white pl-4 pr-12 text-sm !outline-none focus:border-brand"
             />
             {/* The magnifier slides out for an arrow once you type, as a hint that Enter opens the top match. */}
             <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted">
