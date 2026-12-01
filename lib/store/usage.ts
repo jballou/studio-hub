@@ -10,6 +10,9 @@ import { PREFIX, redisClientForFiles, storeKind } from "./doc";
 export const usageAvailable = () => storeKind === "Upstash Redis";
 const KEEP_SECONDS = 400 * 24 * 3600;
 const dayKey = (d: string) => `hub:${PREFIX}usage:${d}`;
+/** The same counters for everyone except the creative team, so the dashboard can leave them out. Only people who aren't creatives are written here. */
+const outsideKey = (d: string) => `hub:${PREFIX}usage-outside:${d}`;
+const keysFor = (who: Who, d: string) => (who.creative ? [dayKey(d)] : [dayKey(d), outsideKey(d)]);
 const NAMES = `hub:${PREFIX}usage:names`;
 const today = () => new Date().toISOString().slice(0, 10);
 const clean = (s: string, max = 40) => s.replace(/[|\n\r]/g, " ").trim().slice(0, max);
@@ -17,42 +20,43 @@ import { DEPT_NONE } from "@/lib/usage/shared";
 export { DEPT_NONE };
 const deptOf = (d?: string) => clean(d ?? "") || DEPT_NONE;
 
-export type Who = { id: string; department?: string };
+export type Who = { id: string; department?: string; /** on the creative team (or an admin) */ creative?: boolean };
 
 export async function recordVisit(who: Who, v: { path: string; ms: number; view: boolean; session: boolean }): Promise<void> {
   if (!usageAvailable()) return;
-  const k = dayKey(today());
+  const day = today();
   const dept = deptOf(who.department);
   const ms = Math.max(0, Math.min(30 * 60_000, Math.round(v.ms)));
   const p = redisClientForFiles().pipeline();
-  if (v.view) {
-    p.hincrby(k, "v", 1).hincrby(k, `p|${v.path}|v`, 1).hincrby(k, `u|${dept}|${clean(who.id, 80)}`, 1).hincrby(k, `d|${dept}|v`, 1);
+  for (const k of keysFor(who, day)) {
+    if (v.view) p.hincrby(k, "v", 1).hincrby(k, `p|${v.path}|v`, 1).hincrby(k, `u|${dept}|${clean(who.id, 80)}`, 1).hincrby(k, `d|${dept}|v`, 1);
+    if (v.session) p.hincrby(k, "s", 1).hincrby(k, `d|${dept}|s`, 1);
+    if (ms) p.hincrby(k, "t", ms).hincrby(k, `p|${v.path}|t`, ms).hincrby(k, `d|${dept}|t`, ms);
+    p.expire(k, KEEP_SECONDS);
   }
-  if (v.session) p.hincrby(k, "s", 1).hincrby(k, `d|${dept}|s`, 1);
-  if (ms) p.hincrby(k, "t", ms).hincrby(k, `p|${v.path}|t`, ms).hincrby(k, `d|${dept}|t`, ms);
-  p.expire(k, KEEP_SECONDS);
   await p.exec();
 }
 
 export async function recordDownload(who: Who, a: { kind: string; id: string; name: string }): Promise<void> {
   if (!usageAvailable()) return;
-  const k = dayKey(today());
   const key = `${clean(a.kind, 20)}:${clean(a.id, 100)}`;
   const r = redisClientForFiles();
-  await r.pipeline()
-    .hincrby(k, "dl", 1).hincrby(k, `a|${key}`, 1).hincrby(k, `d|${deptOf(who.department)}|dl`, 1).expire(k, KEEP_SECONDS)
-    .hset(NAMES, { [key]: JSON.stringify({ n: clean(a.name, 120), k: clean(a.kind, 20) }) })
-    .exec();
+  const p = r.pipeline();
+  for (const k of keysFor(who, today())) p.hincrby(k, "dl", 1).hincrby(k, `a|${key}`, 1).hincrby(k, `d|${deptOf(who.department)}|dl`, 1).expire(k, KEEP_SECONDS);
+  await p.hset(NAMES, { [key]: JSON.stringify({ n: clean(a.name, 120), k: clean(a.kind, 20) }) }).exec();
 }
 
 export async function recordSearch(who: Who, term: string, found: number): Promise<void> {
   if (!usageAvailable()) return;
   const t = clean(term.toLowerCase(), 60);
   if (t.length < 2) return;
-  const k = dayKey(today());
-  const p = redisClientForFiles().pipeline().hincrby(k, "qn", 1).hincrby(k, `q|${t}`, 1);
-  if (!found) p.hincrby(k, `qz|${t}`, 1);
-  await p.expire(k, KEEP_SECONDS).exec();
+  const p = redisClientForFiles().pipeline();
+  for (const k of keysFor(who, today())) {
+    p.hincrby(k, "qn", 1).hincrby(k, `q|${t}`, 1);
+    if (!found) p.hincrby(k, `qz|${t}`, 1);
+    p.expire(k, KEEP_SECONDS);
+  }
+  await p.exec();
 }
 
 export type UsageReport = {
@@ -67,7 +71,8 @@ export type UsageReport = {
 
 const num = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
 
-export async function usageReport(rangeDays: number): Promise<UsageReport> {
+/** `excludeCreative`: count only people outside the creative team. That view starts from when this was added, so older days are empty. */
+export async function usageReport(rangeDays: number, excludeCreative = false): Promise<UsageReport> {
   const n = Math.max(1, Math.min(90, Math.round(rangeDays)));
   const empty: UsageReport = { available: usageAvailable(), days: [], totals: { sessions: 0, views: 0, downloads: 0, people: 0, searches: 0, avgSeconds: null }, pages: [], assets: [], searches: [], departments: [] };
   if (!usageAvailable()) return empty;
@@ -75,7 +80,7 @@ export async function usageReport(rangeDays: number): Promise<UsageReport> {
   for (let i = n - 1; i >= 0; i--) list.push(new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10));
   const r = redisClientForFiles();
   const pipe = r.pipeline();
-  for (const d of list) pipe.hgetall(dayKey(d));
+  for (const d of list) pipe.hgetall((excludeCreative ? outsideKey : dayKey)(d));
   const raw = (await pipe.exec()) as (Record<string, unknown> | null)[];
 
   const pages = new Map<string, { v: number; t: number }>();

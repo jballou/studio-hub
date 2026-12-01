@@ -1,4 +1,5 @@
 import { readDoc, updateDoc } from "./doc";
+import { isDepartment } from "@/lib/usage/departments";
 
 export type UserRole = "requester" | "creative" | "admin";
 export type UserStatus = "active" | "disabled";
@@ -243,7 +244,8 @@ export async function touchActive(emailRaw: string): Promise<void> {
 /** Saves the department a person chose for themselves (empty clears it). */
 export async function setDepartment(emailRaw: string, value: string): Promise<string> {
   const email = normalizeEmail(emailRaw);
-  const dept = value.replace(/[|\n\r]/g, " ").trim().slice(0, 40);
+  const dept = value.trim();
+  if (dept && !isDepartment(dept)) throw new AdminError(400, "Choose one of the departments in the list.");
   await updateDoc("users", emptyUsers, (d) => {
     const rec = d.users[email];
     if (rec) { if (dept) rec.department = dept; else delete rec.department; }

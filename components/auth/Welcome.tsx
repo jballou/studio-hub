@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Callout, Tag } from "@/components/ui/Tag";
 import { Logo } from "@/components/ui/Logo";
 import { googleRepo, isJira, type GoogleStatus } from "@/lib/data";
+import { DepartmentPicker } from "@/components/account/DepartmentPicker";
+import { useMe } from "@/hooks/useMe";
 import { ShaderBackground } from "./ShaderBackground";
 
 const DONE_KEY = "hub-welcome-done";
@@ -29,6 +31,11 @@ export function Welcome() {
   const [google, setGoogle] = useState<GoogleStatus | null>(null);
   const [figma, setFigma] = useState<boolean | null>(null);
   const [skipChecked, setSkipChecked] = useState(false);
+  const me = useMe();
+  // Which department you are in groups the Hub's usage numbers. Asked once, here, before anything else.
+  const [picked, setPicked] = useState("");
+  const dept = picked || me?.department || "";
+  const needDept = isJira && !dept;
 
   useEffect(() => {
     // People who've been through this step go straight on, unless they just came back from Google.
@@ -56,10 +63,17 @@ export function Welcome() {
         <div className="w-full max-w-lg rounded-loose border border-white/60 bg-white/80 p-8 shadow-2xl backdrop-blur-xl [html[data-theme=dark]_&]:border-white/10 [html[data-theme=dark]_&]:bg-[#151c18]/80">
           <Logo size={48} className="mb-4 shadow-md" />
           <h1 className="text-2xl font-bold">You&apos;re in. Connect your tools?</h1>
-          <p className="mb-6 mt-2 text-sm text-muted">Optional, and you can do it later from My Day.</p>
+          <p className="mb-6 mt-2 text-sm text-muted">Tell us your department first. Connecting tools is optional, and you can do it later.</p>
           {flash && <div className="mb-4"><Callout tone={flash.tone} icon={flash.tone === "ok" ? "check" : "alert"}>{flash.text}</Callout></div>}
 
           <ul className="space-y-4">
+            {isJira && (
+              <li className="rounded-loose border border-line bg-white p-4">
+                <label htmlFor="welcome-dept" className="font-bold">Which department are you in?</label>
+                <p className="mb-2 text-sm text-muted">It only groups the Hub&apos;s usage numbers by team. Nobody sees what you personally do.</p>
+                {me ? <DepartmentPicker key={me.id} id="welcome-dept" value={me.department ?? ""} onSaved={setPicked} /> : <span className="text-sm text-muted">Loading…</span>}
+              </li>
+            )}
             <li className="flex items-start gap-4 rounded-loose border border-line bg-white p-4">
               <span className="mt-0 flex h-9 w-9 shrink-0 items-center justify-center rounded-tight border border-line bg-white"><Image src="/brand/google-g.svg" alt="" width={20} height={20} unoptimized /></span>
               <div className="min-w-0 flex-1">
@@ -88,8 +102,9 @@ export function Welcome() {
           </ul>
 
           <div className="mt-6 flex items-center gap-4">
-            <button onClick={go} className="btn btn-lg btn-primary">{google?.connected ? "Continue" : "Continue for now"}</button>
-            {!google?.connected && <button onClick={go} className="text-sm font-medium text-muted underline hover:text-ink">Skip</button>}
+            <button onClick={go} disabled={needDept} className="btn btn-lg btn-primary">{google?.connected ? "Continue" : "Continue for now"}</button>
+            {!google?.connected && <button onClick={go} disabled={needDept} className="text-sm font-medium text-muted underline hover:text-ink disabled:no-underline disabled:opacity-40">Skip</button>}
+            {needDept && <span className="text-sm text-muted">Choose your department to continue.</span>}
           </div>
         </div>
       </main>

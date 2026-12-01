@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   try {
     const s = await jiraSession(req);
     const b = await req.json().catch(() => ({}));
-    const who = { id: s.accountId || s.email, department: s.department };
+    const who = { id: s.accountId || s.email, department: s.department, creative: s.role === "creative" };
     if (b.download && typeof b.download === "object") {
       const d = b.download as { kind?: unknown; id?: unknown; name?: unknown };
       if (["logos", "icons", "type", "colors"].includes(String(d.kind)) && d.id && d.name) waitUntil(recordDownload(who, { kind: String(d.kind), id: String(d.id), name: String(d.name) }).catch(() => {}));
@@ -26,8 +26,8 @@ export async function POST(req: Request) {
 export async function GET(req: Request) {
   try {
     await creativeSession(req);
-    const days = Number(new URL(req.url).searchParams.get("days")) || 30;
-    return Response.json(await usageReport(days), { headers: { "Cache-Control": "private, max-age=60" } });
+    const q = new URL(req.url).searchParams;
+    return Response.json(await usageReport(Number(q.get("days")) || 30, q.get("exclude") === "creative"), { headers: { "Cache-Control": "private, max-age=60" } });
   } catch (e) {
     return errorResponse(e);
   }

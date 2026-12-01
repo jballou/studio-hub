@@ -18,7 +18,7 @@ const ID_RE = /^[A-Za-z0-9_-]{10,100}$/;
 export async function GET(req: Request, ctx: RouteContext<"/api/brand/drive/file/[id]">) {
   try {
     const s = await jiraSession(req);
-    const who = { id: s.accountId || s.email, department: s.department };
+    const who = { id: s.accountId || s.email, department: s.department, creative: s.role === "creative" };
     const { id } = await ctx.params;
     const u = new URL(req.url);
     const kind = u.searchParams.get("kind");

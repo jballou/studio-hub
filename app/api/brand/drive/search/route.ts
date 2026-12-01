@@ -30,7 +30,7 @@ export async function GET(req: Request) {
       }
       if (all) scored.push([p, score]);
     }
-    waitUntil(recordSearch({ id: s.accountId || s.email, department: s.department }, words.join(" "), scored.length).catch(() => {}));
+    waitUntil(recordSearch({ id: s.accountId || s.email, department: s.department, creative: s.role === "creative" }, words.join(" "), scored.length).catch(() => {}));
     scored.sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name));
     return Response.json({ items: scored.slice(0, 200).map(([p]) => ({ ...p, folder: false })), total: scored.length }, { headers: { "Cache-Control": "private, max-age=30" } });
   } catch (e) {

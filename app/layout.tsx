@@ -6,6 +6,7 @@ import { TopBar } from "@/components/Shell";
 import { SegIndicator } from "@/components/SegIndicator";
 import { Tour } from "@/components/Tour";
 import { UsageTracker } from "@/components/UsageTracker";
+import { DepartmentNudge } from "@/components/DepartmentNudge";
 import { PreviewBanner } from "@/components/PreviewBanner";
 import { MovedNotice } from "@/components/MovedNotice";
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Tour />
         <Suspense fallback={null}><UsageTracker /></Suspense>
         <PreviewBanner />
+        <Suspense fallback={null}><DepartmentNudge /></Suspense>
         <MovedNotice />
       </body>
     </html>
