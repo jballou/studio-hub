@@ -99,17 +99,28 @@ export function Sidebar() {
     } catch { /* storage unavailable */ }
   }, []);
 
-  // How many projects are waiting on me. Refreshed when blocks change and every two minutes so a new block shows up unprompted.
-  const refreshWaiting = useCallback(() => {
-    blocksRepo.count().then(setWaiting).catch(() => {});
-  }, []);
+  // How many projects are waiting on me. The badge stays until every one is cleared, so it is re-checked whenever it could have changed:
+  // on each page change, when the window is used again, when blocks change here, and every minute. A failed check keeps the last number and tries again soon.
   useEffect(() => {
     if (isJira && !me) return;
-    refreshWaiting();
-    window.addEventListener("blocks-changed", refreshWaiting);
-    const t = setInterval(() => { if (document.visibilityState === "visible") refreshWaiting(); }, 120_000);
-    return () => { window.removeEventListener("blocks-changed", refreshWaiting); clearInterval(t); };
-  }, [me, refreshWaiting]);
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const check = (again = true) => {
+      blocksRepo.count().then((n) => {
+        if (!live) return;
+        setWaiting(n);
+        window.dispatchEvent(new CustomEvent("waiting-count", { detail: n }));
+      }).catch(() => { if (live && again) retry = setTimeout(() => check(false), 4000); });
+    };
+    const now = () => check();
+    const onVisible = () => { if (document.visibilityState === "visible") check(); };
+    check();
+    window.addEventListener("blocks-changed", now);
+    window.addEventListener("focus", now);
+    document.addEventListener("visibilitychange", onVisible);
+    const t = setInterval(onVisible, 60_000);
+    return () => { live = false; clearTimeout(retry); window.removeEventListener("blocks-changed", now); window.removeEventListener("focus", now); document.removeEventListener("visibilitychange", onVisible); clearInterval(t); };
+  }, [me, pathname]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -210,6 +221,7 @@ export function Sidebar() {
         {!collapsed && (
           <button onClick={toggleWork} aria-expanded={workOpen} className="flex h-8 w-full items-center gap-2 rounded-tight px-4 text-xs font-medium text-muted hover:bg-white/60 max-md:h-10">
             <span>Workspace</span>
+            {!workOpen && waiting > 0 && <span className="h-2 w-2 rounded-round bg-bad-fg" role="img" aria-label={`${waiting} waiting on you`} />}
             <span className={workOpen ? "" : "-rotate-90"}><Icon name="chevronDown" size={12} /></span>
           </button>
         )}
