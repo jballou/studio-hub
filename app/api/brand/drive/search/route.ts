@@ -1,13 +1,15 @@
 import { libraryIndex } from "@/lib/brand/libraryIndex";
 import { apiError } from "@/lib/google/http";
 import { jiraSession } from "@/lib/jira/session";
+import { waitUntil } from "@vercel/functions";
+import { recordSearch } from "@/lib/store/usage";
 import { allTags } from "@/lib/store/tags";
 import { AdminError } from "@/lib/store/users";
 
 /** GET /api/brand/drive/search?kind=photos|illustrations&q=...  Matches file names and tags across every folder. */
 export async function GET(req: Request) {
   try {
-    await jiraSession(req);
+    const s = await jiraSession(req);
     const u = new URL(req.url);
     const kind = u.searchParams.get("kind");
     if (kind !== "photos" && kind !== "illustrations") throw new AdminError(400, "Unknown library.");
@@ -28,6 +30,7 @@ export async function GET(req: Request) {
       }
       if (all) scored.push([p, score]);
     }
+    waitUntil(recordSearch({ id: s.accountId || s.email, department: s.department }, words.join(" "), scored.length).catch(() => {}));
     scored.sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name));
     return Response.json({ items: scored.slice(0, 200).map(([p]) => ({ ...p, folder: false })), total: scored.length }, { headers: { "Cache-Control": "private, max-age=30" } });
   } catch (e) {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { isJira } from "@/lib/data/mode";
 
-export type Me = { id: string; name: string; email?: string; role: "creative" | "requester"; isAdmin: boolean; isLead: boolean };
+export type Me = { id: string; name: string; email?: string; role: "creative" | "requester"; isAdmin: boolean; isLead: boolean; department?: string };
 
 const DEMO: Me = { id: "u-avery", name: "Avery Chen", role: "creative", isAdmin: true, isLead: true };
 
@@ -13,7 +13,7 @@ function loadMe(): Promise<Me | null> {
   if (shared && Date.now() - shared.at < 60_000) return shared.p;
   const p = fetch("/api/me", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
-    .then((m): Me | null => (m ? { id: m.accountId, name: m.name, email: m.email, role: m.role, isAdmin: !!m.isAdmin, isLead: !!m.isLead } : null))
+    .then((m): Me | null => (m ? { id: m.accountId, name: m.name, email: m.email, role: m.role, isAdmin: !!m.isAdmin, isLead: !!m.isLead, department: m.department || undefined } : null))
     .catch(() => null);
   shared = { at: Date.now(), p };
   // Don't remember a failure.

@@ -13,6 +13,8 @@ export type JiraSession = {
   email: string;
   name: string;
   accountId: string;
+  /** Chosen in Account; groups the usage numbers. */
+  department: string;
 };
 
 /**
@@ -46,7 +48,7 @@ export async function jiraSession(req: Request): Promise<JiraSession> {
   if (!access.active) throw new JiraError(403, "Your access has been removed. Ask a Brand Creative admin.");
   // "Last active" in the admin list. Background polling (the bell, who-am-I, avatars) doesn't count as activity.
   const path = new URL(req.url).pathname;
-  if (!/^\/api\/(notifications|me$|avatars)/.test(path)) waitUntil(touchActive(email).catch(() => {}));
+  if (!/^\/api\/(notifications|me$|avatars|usage)/.test(path)) waitUntil(touchActive(email).catch(() => {}));
   const cloudId = token.cloudId ?? (await cloudFor(token.accessToken));
   if (!cloudId) throw new JiraError(403, "Your Atlassian account can't reach the configured Jira site.");
   return {
@@ -57,6 +59,7 @@ export async function jiraSession(req: Request): Promise<JiraSession> {
     email,
     name: String(token.name ?? ""),
     accountId: token.accountId ?? "",
+    department: access.record?.department ?? "",
   };
 }
 
@@ -64,6 +67,13 @@ export async function jiraSession(req: Request): Promise<JiraSession> {
 export async function adminSession(req: Request): Promise<JiraSession> {
   const s = await jiraSession(req);
   if (!s.isAdmin) throw new AdminError(403, "Admins only.");
+  return s;
+}
+
+/** For the creative team and admins (not requesters). */
+export async function creativeSession(req: Request): Promise<JiraSession> {
+  const s = await jiraSession(req);
+  if (s.role !== "creative") throw new AdminError(403, "Only the creative team can see usage.");
   return s;
 }
 

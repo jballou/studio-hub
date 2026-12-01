@@ -8,6 +8,7 @@ import { jiraSession } from "@/lib/jira/session";
 import { getBrandConfig, inBrandTree } from "@/lib/store/brand";
 import { alphaFlags } from "@/lib/store/previews";
 import { AdminError } from "@/lib/store/users";
+import { recordDownload } from "@/lib/store/usage";
 
 export const maxDuration = 60;
 
@@ -16,7 +17,8 @@ const ID_RE = /^[A-Za-z0-9_-]{10,100}$/;
 /** GET /api/brand/drive/file/<id>?kind=...&mode=thumb|download  A brand-library file, only if it sits inside the configured folder. */
 export async function GET(req: Request, ctx: RouteContext<"/api/brand/drive/file/[id]">) {
   try {
-    await jiraSession(req);
+    const s = await jiraSession(req);
+    const who = { id: s.accountId || s.email, department: s.department };
     const { id } = await ctx.params;
     const u = new URL(req.url);
     const kind = u.searchParams.get("kind");
@@ -29,10 +31,12 @@ export async function GET(req: Request, ctx: RouteContext<"/api/brand/drive/file
       if (!/^image\/(jpeg|png)$/.test(node.mimeType)) throw new AdminError(400, "Only JPG and PNG images can be saved as WebP.");
       const out = await sharp(Buffer.from(await up.arrayBuffer())).rotate().webp({ quality: 85 }).toBuffer();
       const name = node.name.replace(/\.[A-Za-z0-9]+$/, "") + ".webp";
+      waitUntil(recordDownload(who, { kind, id, name: node.name }).catch(() => {}));
       return new Response(new Uint8Array(out), { status: 200, headers: { "Content-Type": "image/webp", "Content-Length": String(out.length), "Cache-Control": "private, max-age=600", "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(name)}` } });
     }
     if (u.searchParams.get("mode") === "download") {
       const [node, up] = await Promise.all([driveNode(cfg.owner, id), driveMedia(cfg.owner, id, null)]);
+      waitUntil(recordDownload(who, { kind, id, name: node.name }).catch(() => {}));
       const h = new Headers({ "Cache-Control": "private, max-age=600", "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(node.name)}` });
       for (const k of ["content-type", "content-length"]) { const v = up.headers.get(k); if (v) h.set(k, v); }
       return new Response(up.body, { status: 200, headers: h });

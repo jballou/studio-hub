@@ -10,7 +10,6 @@ import { useMe } from "@/hooks/useMe";
 import { byIssueType, byPerson, byProjectType, daysLabel, groupStats, percentLabel, summarize, type Stats } from "@/lib/analytics";
 import { needsStartDate } from "@/lib/startdate";
 import type { Project } from "@/lib/types";
-import { PageTitle } from "@/components/PageTitle";
 
 type Scope = "you" | "team";
 type Cut = "issue" | "project" | "person";
@@ -74,9 +73,8 @@ function Breakdown({ rows, heading }: { rows: Stats[]; heading: string }) {
 }
 
 /** How long tickets stay open and how long the work really takes, for you and for the team. */
-export function AnalyticsView() {
+export function AnalyticsView({ scope }: { scope: Scope }) {
   const me = useMe();
-  const [scope, setScope] = useState<Scope>("you");
   const [cut, setCut] = useState<Cut>("issue");
   const [range, setRange] = useState<number>(180);
   const [closed, setClosed] = useState<Project[] | null>(null);
@@ -102,21 +100,11 @@ export function AnalyticsView() {
   const rows = useMemo(() => groupStats(closedShown, cut === "issue" ? byIssueType : cut === "project" ? byProjectType : byPerson), [closedShown, cut]);
   const missing = openShown.filter(needsStartDate);
 
-  if (me && me.role !== "creative") return <main className="page [&>*:not(.fixed)]:max-w-3xl"><Callout tone="info" icon="alert">Analytics is for the creative team.</Callout></main>;
-
   return (
     <main className="page">
       <div className="mb-4 flex flex-wrap items-end gap-4">
-        <div>
-          <PageTitle>Analytics</PageTitle>
-          <p className="text-sm text-muted">How long tickets stay open, and how long the work itself takes.</p>
-        </div>
+        <p className="text-sm text-muted">How long tickets stay open, and how long the work itself takes{scope === "team" ? ", for the whole team" : ", for tickets assigned to you"}.</p>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <div suppressHydrationWarning role="group" aria-label="Whose work" className="seg">
-            {(["you", "team"] as const).map((s) => (
-              <button key={s} onClick={() => { setScope(s); if (s === "you" && cut === "person") setCut("issue"); }} aria-pressed={scope === s} className="seg-item"><Icon name={s === "you" ? "userRound" : "usersRound"} size={14} />{s === "you" ? "You" : "Team"}</button>
-            ))}
-          </div>
           <label className="sr-only" htmlFor="range">Period</label>
           <select id="range" value={range} onChange={(e) => setRange(Number(e.target.value))} className="rounded-tight border border-control bg-white px-4 py-2 text-sm">
             {RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}

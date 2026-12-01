@@ -7,6 +7,7 @@ import { Avatar } from "@/components/review/Avatar";
 import { googleRepo, isJira, type GoogleStatus } from "@/lib/data";
 import { useMe } from "@/hooks/useMe";
 import { setSounds, soundsOn } from "@/lib/sfx";
+import { DepartmentField } from "@/components/account/DepartmentField";
 import { PageTitle } from "@/components/PageTitle";
 import { removeAvatar, uploadAvatar, useAvatarUrl } from "@/lib/avatars";
 
@@ -73,6 +74,7 @@ export function AccountView() {
           </div>
           <p role="status" className={`mt-2 min-h-6 text-sm ${pic.error ? "text-bad-fg" : "text-muted"}`}>{pic.busy ? "Saving…" : pic.error ?? pic.done ?? ""}</p>
           <p className="mt-2 text-sm text-muted">Your photo is shown in the Hub only. It is cropped to a square. Your name and email come from your Atlassian account, so changes are made there.</p>
+          <DepartmentField />
           <a href={PROFILE_URL} target="_blank" rel="noreferrer" className="btn btn-md btn-secondary mt-4 inline-flex"><Icon name="pencil" size={16} /> Edit profile in Atlassian</a>
         </Section>
 

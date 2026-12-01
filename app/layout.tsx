@@ -5,6 +5,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/Shell";
 import { SegIndicator } from "@/components/SegIndicator";
 import { Tour } from "@/components/Tour";
+import { UsageTracker } from "@/components/UsageTracker";
 import { MovedNotice } from "@/components/MovedNotice";
 
 export const metadata: Metadata = {
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="paper flex min-w-0 flex-1 flex-col">{children}</div>
         </div>
         <Tour />
+        <UsageTracker />
         <MovedNotice />
       </body>
     </html>

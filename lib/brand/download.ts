@@ -1,5 +1,20 @@
+import { isJira } from "@/lib/data/mode";
+import { sectionOf } from "@/lib/usage/pages";
+
+/** Tells the Hub a file was saved (name and library only), so the usage dashboard can show the most downloaded assets. Never blocks or fails the download. */
+function reportDownload(filename: string) {
+  if (!isJira) return;
+  try {
+    const kind = sectionOf(location.pathname);
+    if (kind === "other") return;
+    const id = filename.replace(/\.[A-Za-z0-9]+$/, "");
+    fetch("/api/usage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ download: { kind, id, name: id } }), keepalive: true }).catch(() => {});
+  } catch { /* the download itself matters more */ }
+}
+
 // Browser-side saving for brand assets. Nothing is uploaded; files are built in the page.
 export function saveBlob(blob: Blob, filename: string) {
+  reportDownload(filename);
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename;

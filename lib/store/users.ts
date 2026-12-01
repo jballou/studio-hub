@@ -17,6 +17,8 @@ export type UserRecord = {
   lastSignIn?: string;
   /** The last time this person did anything in the Hub (any request except background polling), saved at most every 10 minutes. */
   lastActive?: string;
+  /** Set by the person in Account. Used only to group usage numbers. */
+  department?: string;
 };
 
 export type AuditEntry = { at: string; actor: string; action: string; target: string; detail?: string };
@@ -236,4 +238,17 @@ export async function touchActive(emailRaw: string): Promise<void> {
     rec.lastActive = now();
     return { data: d, result: undefined };
   });
+}
+
+/** Saves the department a person chose for themselves (empty clears it). */
+export async function setDepartment(emailRaw: string, value: string): Promise<string> {
+  const email = normalizeEmail(emailRaw);
+  const dept = value.replace(/[|\n\r]/g, " ").trim().slice(0, 40);
+  await updateDoc("users", emptyUsers, (d) => {
+    const rec = d.users[email];
+    if (rec) { if (dept) rec.department = dept; else delete rec.department; }
+    return { data: d, result: undefined };
+  });
+  cache = null;
+  return dept;
 }
