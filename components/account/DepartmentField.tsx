@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMe } from "@/hooks/useMe";
 import { isJira } from "@/lib/data/mode";
 
@@ -9,9 +9,10 @@ const SUGGESTIONS = ["Brand Creative", "Product Marketing", "Growth Marketing", 
 /** Your department. It is only used to group the usage numbers (Analytics, DAM usage); nobody sees your personal activity. */
 export function DepartmentField() {
   const me = useMe();
-  const [value, setValue] = useState("");
+  const [typed, setTyped] = useState<string | null>(null);
+  const value = typed ?? me?.department ?? "";
+  const setValue = setTyped;
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  useEffect(() => { if (me?.department) setValue(me.department); }, [me?.department]);
   if (!isJira) return null;
   const save = async () => {
     setState("saving");

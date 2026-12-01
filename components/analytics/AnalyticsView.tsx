@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Callout, Tag } from "@/components/ui/Tag";
-import { Icon } from "@/components/ui/Icon";
 import { StaleNotice } from "@/components/ui/StaleNotice";
 import { projectsRepo } from "@/lib/data";
 import { useMe } from "@/hooks/useMe";
