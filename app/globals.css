@@ -102,6 +102,31 @@ h1, h2, h3, h4 { text-wrap: balance; }
 @media (min-width: 768px) { .nest { margin-left: calc(var(--depth, 0) * 32px); } }
 
 /* Keep the scrollbar's width reserved so pages with and without one share the same right edge. */
+/* ---- Motion timing: one place to tune how fast the interface feels. ----
+   --dur-fast  hover, focus, pressed, fades of color and border (about a tenth of a second and a bit)
+   --dur-base  things that slide or resize: the sidebar, the highlight bars, panels
+   --dur-slow  entrances: tiles and messages arriving
+   People who prefer reduced motion get 0, so every transition and entrance below turns into an instant change. */
+:root {
+  --dur-fast: 150ms; --dur-base: 220ms; --dur-slow: 480ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);      /* things that change or move: colors, highlights, resizing */
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);   /* things that arrive: messages, tiles, menus */
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; } }
+
+/* Ready-made transitions that use the tokens. Use these in components instead of writing durations or curves. */
+@utility t-fade { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: var(--dur-fast); transition-timing-function: var(--ease-standard); }
+@utility t-move { transition-property: transform, width, height, top, left, opacity; transition-duration: var(--dur-base); transition-timing-function: var(--ease-standard); }
+@utility t-layout { transition-property: width, height, margin, padding; transition-duration: var(--dur-base); transition-timing-function: var(--ease-standard); }
+@utility t-slow { transition-property: transform, opacity; transition-duration: var(--dur-slow); transition-timing-function: var(--ease-out-soft); }
+
+/* Anything you can point at fades its hover state in and out instead of blinking. A component's own transition wins over this. */
+@layer base {
+  a, button, summary, select, input, textarea, label[for], [role="tab"], [role="radio"], [role="option"] {
+    transition: color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard);
+  }
+}
+
 html { scrollbar-gutter: stable; }
 
 /* ---- Buttons: one system, three sizes, four looks ----
@@ -112,7 +137,7 @@ html { scrollbar-gutter: stable; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     white-space: nowrap; user-select: none; cursor: pointer; max-width: 100%;    border: 1px solid transparent; border-radius: var(--radius-tight); font-weight: 500;
-    transition: background-color 120ms ease, border-color 120ms ease;
+    transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
   }
   .btn:disabled { opacity: 0.4; cursor: default; }
   .btn-sm { height: 32px; padding: 0 16px; font-size: 12px; line-height: 20px; }
@@ -140,15 +165,15 @@ html { scrollbar-gutter: stable; }
      The green highlight is ::before, positioned by SegIndicator, so it slides to the chosen item. */
   .seg { position: relative; display: inline-flex; align-items: stretch; gap: 0; height: 32px; padding: 2px; border: 1px solid var(--color-control); border-radius: var(--radius-round); background: var(--card); }
   .seg::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--seg-w, 0); transform: translateX(var(--seg-x, 0)); border-radius: var(--radius-round); background: var(--color-brand); opacity: var(--seg-on, 0); pointer-events: none; }
-  .seg[data-ready]::before { transition: transform 220ms cubic-bezier(0.3, 0.9, 0.3, 1), width 220ms cubic-bezier(0.3, 0.9, 0.3, 1); }
-  .seg-item { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: var(--radius-round); font-size: 12px; line-height: 20px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }
+  .seg[data-ready]::before { transition: transform var(--dur-base) var(--ease-standard), width var(--dur-base) var(--ease-standard); }
+  .seg-item { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: var(--radius-round); font-size: 12px; line-height: 20px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard); }
   .seg-item:hover { background: var(--color-n-150); }
   .seg-item[aria-pressed="true"], .seg-item[aria-selected="true"], .seg-item[aria-current="true"] { color: var(--color-n-50); background: transparent; }
   .seg-md { height: 40px; }
   .seg-md .seg-item { font-size: 14px; line-height: 24px; }
 
   /* Chip: a filter or option pill. Selected via aria-pressed / aria-selected / data-on. chip-lg is the roomier wizard answer. */
-  .chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid var(--color-control); border-radius: var(--radius-round); background: var(--card); font-size: 14px; line-height: 24px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid var(--color-control); border-radius: var(--radius-round); background: var(--card); font-size: 14px; line-height: 24px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
   /* Transparent cut-outs sit on a checkerboard so they can't be mistaken for a photo on a black background. */
   .checker { background-color: var(--card); background-image: linear-gradient(45deg, var(--color-n-150) 25%, transparent 25%, transparent 75%, var(--color-n-150) 75%), linear-gradient(45deg, var(--color-n-150) 25%, transparent 25%, transparent 75%, var(--color-n-150) 75%); background-size: 16px 16px; background-position: 0 0, 8px 8px; }
   .chip:hover { background: var(--color-n-150); }
@@ -157,9 +182,9 @@ html { scrollbar-gutter: stable; }
 
   /* Cards: soft corners, a hairline border and a faint lift. */
   .card { background: var(--card); border: 1px solid var(--color-line); border-radius: var(--radius-loose); box-shadow: 0 1px 2px rgb(30 40 35 / 0.04), 0 8px 24px -12px rgb(30 40 35 / 0.12); }
-  .card-hover { transition: box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease; }
+  .card-hover { transition: box-shadow var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
   /* Brand library tiles: outline color change and a small lift, no shadow. */
-  .tile-hover { box-shadow: none; transition: transform 160ms ease, border-color 160ms ease; }
+  .tile-hover { box-shadow: none; transition: transform var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
   .tile-hover:hover { border-color: var(--color-brand); transform: translateY(-2px); }
   .card-hover:hover { border-color: var(--color-brand); box-shadow: 0 2px 4px rgb(30 40 35 / 0.06), 0 16px 32px -12px rgb(30 40 35 / 0.18); transform: translateY(-1px); }
 }
@@ -222,7 +247,7 @@ body {
 /* Wizard messages ease in; skipped entirely for people who prefer reduced motion. */
 @keyframes wall-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.rise { animation: rise 220ms ease-out both; }
+.rise { animation: rise var(--dur-base) var(--ease-out-soft) both; }
 @media (prefers-reduced-motion: reduce) {
   .rise { animation: none; }
   /* Motion that only decorates a change of state: the state still changes, it just doesn't travel. */

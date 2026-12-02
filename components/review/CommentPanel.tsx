@@ -253,7 +253,7 @@ export function CommentList({
             <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 font-medium">
               <Icon name="feedback" size={16} />
               <span className="min-w-0 flex-1 truncate">{request.from} asked for your feedback{request.due ? ` by ${request.due}` : ""}</span>
-              <span className="transition-transform group-open:rotate-90"><Icon name="chevronRight" size={14} /></span>
+              <span className="t-move group-open:rotate-90"><Icon name="chevronRight" size={14} /></span>
             </summary>
             <div className="space-y-2 px-4 pb-4 text-n-800">
               {request.instructions && <p className="whitespace-pre-wrap">{request.instructions}</p>}

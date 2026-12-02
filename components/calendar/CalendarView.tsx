@@ -365,7 +365,7 @@ export function CalendarView() {
               <section key={m.key} aria-label={dayLabel(`${m.key}-01`, { month: "long", year: "numeric" })}>
                 <h2>
                   <button onClick={() => toggleMonth(m.key)} aria-expanded={expanded} className="flex w-full items-center gap-2 border-b border-line pb-2 text-left">
-                    <span className={`transition-transform ${expanded ? "rotate-90" : ""}`}><Icon name="chevronRight" size={16} /></span>
+                    <span className={`t-move ${expanded ? "rotate-90" : ""}`}><Icon name="chevronRight" size={16} /></span>
                     <span className={`text-lg font-bold ${isNow ? "text-brand" : ""}`}>{dayLabel(`${m.key}-01`, { month: "long", year: "numeric" })}</span>
                     {isNow && <Tag tone="ok">This month</Tag>}
                     <span className="ml-auto text-sm font-normal text-muted">{m.count} {m.count === 1 ? "item" : "items"}</span>

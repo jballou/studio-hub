@@ -48,9 +48,9 @@ export function InspirationWall({ kind, onOpen, fit = false }: { kind: Kind; onO
     <section aria-label="Inspiration" className={fit ? "mb-8 md:-mb-6" : "mb-8"}>
       <ul ref={list} style={fitted ? { height } : undefined} className={`${fitted ? "md:grid-rows-4 " : ""}-mx-4 grid auto-rows-[14rem] grid-cols-2 grid-flow-dense gap-2 md:-mx-8 md:auto-rows-[16rem] md:grid-cols-4`}>
         {items.map((i, n) => (
-          <li key={i.id} className={`${SHAPES[n % SHAPES.length]} motion-safe:animate-[wall-in_480ms_ease-out_both]`} style={{ animationDelay: `${n * 60}ms` }}>
+          <li key={i.id} className={`${SHAPES[n % SHAPES.length]} [animation:wall-in_var(--dur-slow)_var(--ease-out-soft)_both]`} style={{ animationDelay: `${n * 60}ms` }}>
             <button onClick={() => onOpen(i)} aria-label={`Preview ${i.name}`} className={`group relative block h-full w-full overflow-hidden rounded-tight ${i.mimeType === "image/png" ? "checker" : "bg-n-150"}`}>
-              <LoadingImg src={`/api/brand/drive/file/${i.id}?kind=${kind}&mode=thumb&s=1000&m=${i.mimeType === "image/png" ? "png" : "x"}`} eager={n < 4} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <LoadingImg src={`/api/brand/drive/file/${i.id}?kind=${kind}&mode=thumb&s=1000&m=${i.mimeType === "image/png" ? "png" : "x"}`} eager={n < 4} className="h-full w-full object-cover t-slow group-hover:scale-105" />
             </button>
           </li>
         ))}

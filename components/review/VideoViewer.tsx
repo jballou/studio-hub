@@ -214,7 +214,7 @@ export function VideoViewer({
           <div className="absolute inset-y-0 left-0 rounded-round bg-brand" style={{ width: `${pct}%` }} />
         </div>
         <div
-          className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-round border-2 border-brand bg-white shadow transition-transform ${dragging ? "scale-125" : "group-hover:scale-110"}`}
+          className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-round border-2 border-brand bg-white shadow t-move ${dragging ? "scale-125" : "group-hover:scale-110"}`}
           style={{ left: `${pct}%` }}
         />
       </div>
@@ -316,11 +316,11 @@ function MapPin({ initials, creative, resolved, selected }: { initials: string; 
   const fill = resolved ? "#8a8780" : creative ? "#08794a" : "#464543";
   return (
     <span className="relative block h-4 w-3">
-      <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" className={`absolute left-0 top-0 transition-opacity duration-150 ${selected ? "opacity-0" : "group-hover:opacity-0 group-focus-visible:opacity-0"}`}>
+      <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" className={`absolute left-0 top-0 t-fade ${selected ? "opacity-0" : "group-hover:opacity-0 group-focus-visible:opacity-0"}`}>
         <path d="M6 0C6 0 0 5.6 0 10a6 6 0 0 0 12 0C12 5.6 6 0 6 0Z" fill={fill} />
       </svg>
       <span
-        className={`absolute left-1/2 top-0 flex origin-top -translate-x-1/2 scale-50 flex-col items-center opacity-0 transition duration-150 ${selected ? "scale-100 opacity-100" : "group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"}`}
+        className={`absolute left-1/2 top-0 flex origin-top -translate-x-1/2 scale-50 flex-col items-center opacity-0 t-fade ${selected ? "scale-100 opacity-100" : "group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"}`}
         aria-hidden="true"
       >
         <span className="h-0 w-0 border-x-[5px] border-b-[6px] border-x-transparent" style={{ borderBottomColor: fill }} />

@@ -22,7 +22,7 @@ export function UploadZone({ uploads, onFiles, onCancel, hint }: { uploads: Uplo
         onDragOver={(e) => e.preventDefault()}
         onDragLeave={() => { depth.current = Math.max(0, depth.current - 1); if (!depth.current) setOver(false); }}
         onDrop={(e) => { e.preventDefault(); depth.current = 0; setOver(false); onFiles(Array.from(e.dataTransfer.files)); }}
-        className={`flex flex-col items-center rounded-loose border-2 border-dashed px-6 py-10 text-center transition ${over ? "border-brand bg-brand-soft" : "border-control bg-white"}`}
+        className={`flex flex-col items-center rounded-loose border-2 border-dashed px-6 py-10 text-center t-fade ${over ? "border-brand bg-brand-soft" : "border-control bg-white"}`}
       >
         <span className={`mb-4 flex h-11 w-11 items-center justify-center rounded-round ${over ? "bg-brand text-n-50" : "bg-n-150 text-n-800"}`}><Icon name="upload" size={22} /></span>
         <p className="text-sm">
@@ -50,7 +50,7 @@ export function UploadZone({ uploads, onFiles, onCancel, hint }: { uploads: Uplo
                   <button type="button" onClick={() => onCancel(u.id)} aria-label={`Cancel upload of ${u.name}`} className="flex h-8 w-8 items-center justify-center rounded-tight hover:bg-white"><Icon name="x" size={16} /></button>
                 </div>
                 <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`${u.name} upload`} className="mt-2 h-1.5 overflow-hidden rounded-round bg-white">
-                  <div className="h-full rounded-round bg-brand transition-[width] duration-150" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-round bg-brand t-layout" style={{ width: `${pct}%` }} />
                 </div>
               </li>
             );

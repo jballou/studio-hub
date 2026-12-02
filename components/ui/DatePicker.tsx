@@ -98,7 +98,7 @@ export function DatePicker({ value, onChange, min, max, placeholder = "Select a 
                   key={s} type="button" role="gridcell" data-day={s} tabIndex={s === focus ? 0 : -1} disabled={off} aria-selected={sel} aria-current={s === today ? "date" : undefined}
                   aria-label={new Date(p.y, p.m, p.d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
                   onClick={() => pick(s)}
-                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-round text-sm transition ${
+                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-round text-sm t-fade ${
                     sel ? "bg-brand font-bold text-n-50 shadow-sm"
                     : off ? "text-n-500 opacity-40"
                     : `hover:bg-n-150 ${inMonth ? "text-ink" : "text-n-500"} ${s === today ? "font-bold ring-2 ring-brand ring-inset" : ""}`

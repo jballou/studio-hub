@@ -13,6 +13,9 @@ const COLOR_WORDS = /^(ink|muted|brand|brand-dark|brand-soft|brand-fill|n-\d+|wh
 // Corners: only rounded-tight, rounded-round and rounded-loose (and side variants like rounded-t-loose). rounded-[...] is for the logo only.
 const RADIUS = /(?<![\w-])rounded(?:-(?:t|r|b|l|tl|tr|bl|br|s|e))?(?:-(none|xs|sm|md|lg|xl|2xl|3xl|4xl|full))?(?![\w-])/g;
 
+// Motion: timing and easing come from the tokens in app/globals.css (t-fade, t-move, t-layout, t-slow), never from literals.
+const MOTION = /(?<![\w-])(?:motion-safe:|motion-reduce:|max-md:|md:|group-hover:|hover:)*(duration-\d|ease-(?:in|out|linear|in-out)(?![\w-])|transition(?:-(?:all|colors|opacity|shadow|transform|\[[^\]]*\]|none))?(?![\w-])|delay-\d)/g;
+
 const bad = [];
 const walk = (dir) => {
   for (const name of readdirSync(dir)) {
@@ -29,6 +32,7 @@ function check(file) {
       const n = Number(v);
       if (n !== 0 && n % 2 !== 0) bad.push(`${file}:${i + 1}  ${m[0]}  (${n * 4}px is not a multiple of 8)`);
     }
+    for (const m of line.matchAll(MOTION)) { if (/^(?:transition-none)$/.test(m[1])) continue; bad.push(`${file}:${i + 1}  ${m[0]}  (use t-fade, t-move, t-layout or t-slow; durations live in app/globals.css)`); }
     for (const m of line.matchAll(RADIUS)) bad.push(`${file}:${i + 1}  ${m[0]}  (use rounded-tight, rounded-round or rounded-loose)`);
     for (const m of line.matchAll(TEXT)) {
       const v = m[1];
@@ -40,4 +44,4 @@ function check(file) {
 }
 for (const r of ROOTS) walk(r);
 if (bad.length) { console.error(`${bad.length} design guardrail problem(s):\n` + bad.join("\n")); process.exit(1); }
-console.log("Design check passed: spacing is on the 8px grid and type uses the scale.");
+console.log("Design check passed: spacing is on the 8px grid, type uses the scale and motion uses the tokens.");

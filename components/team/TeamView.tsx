@@ -57,7 +57,7 @@ function Queue({ list, members, today, canAssign, busy, onAssign }: { list: Proj
   return (
     <section aria-labelledby="queue-h" className="mb-6 rounded-loose border border-line bg-white p-4">
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-2 text-left">
-        <span className={`transition-transform ${open ? "rotate-90" : ""}`}><Icon name="chevronRight" size={16} /></span>
+        <span className={`t-move ${open ? "rotate-90" : ""}`}><Icon name="chevronRight" size={16} /></span>
         <h2 id="queue-h" className="text-base font-bold">Unassigned queue</h2>
         <Tag tone={list.length ? "warn" : "ok"} icon={list.length ? "alert" : "check"}>{list.length}</Tag>
         <span className="ml-auto text-xs text-muted">Soonest deadline first</span>

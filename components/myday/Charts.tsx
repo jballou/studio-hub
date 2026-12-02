@@ -32,7 +32,7 @@ export function Gauge({ parts, pct, caption }: { parts: Part[]; pct: number; cap
         {shown.map((s, i) => {
           const before = shown.slice(0, i).reduce((n, x) => n + (x.count / total) * free + GAP_DEG, 0);
           return (
-            <path key={s.key} d={arc(before, before + (s.count / total) * free)} fill={s.color} stroke={s.color} strokeWidth={INSET * 2} strokeLinejoin="round" className="transition-opacity hover:opacity-80">
+            <path key={s.key} d={arc(before, before + (s.count / total) * free)} fill={s.color} stroke={s.color} strokeWidth={INSET * 2} strokeLinejoin="round" className="t-fade hover:opacity-80">
               <title>{`${s.label}: ${s.count}`}</title>
             </path>
           );

@@ -29,9 +29,9 @@ function Swatch({ s, onCopy, onMove, onEnter, onLeave }: { s: Shade; onCopy: () 
 
 /** The "Click to copy" flag. One of these floats freely at the lower right of the cursor (flipping at the window edges) while any color card is hovered, and its icon morphs from copy to clipboard-check once a color is copied. */
 function CopyFlag({ flag, show, done }: { flag: React.RefObject<HTMLDivElement | null>; show: boolean; done: boolean }) {
-  const morph = "absolute inset-0 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none";
+  const morph = "absolute inset-0 t-move";
   return (
-    <div ref={flag} aria-hidden="true" style={{ transform: "translate(-200px, -200px)" }} className={`pointer-events-none fixed left-0 top-0 z-50 inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-round bg-n-1000 px-2 text-xs font-medium text-n-50 shadow-lg transition-opacity duration-150 ${show ? "opacity-100" : "opacity-0"}`}>
+    <div ref={flag} aria-hidden="true" style={{ transform: "translate(-200px, -200px)" }} className={`pointer-events-none fixed left-0 top-0 z-50 inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-round bg-n-1000 px-2 text-xs font-medium text-n-50 shadow-lg t-fade ${show ? "opacity-100" : "opacity-0"}`}>
       <span className="relative block h-4 w-4">
         <span className={`${morph} ${done ? "scale-50 -rotate-12 opacity-0" : "scale-100 rotate-0 opacity-100"}`}><Icon name="copy" size={16} /></span>
         <span className={`${morph} ${done ? "scale-100 rotate-0 opacity-100" : "scale-50 rotate-12 opacity-0"}`}><Icon name="clipboardCheck" size={16} /></span>

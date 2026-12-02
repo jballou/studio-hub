@@ -236,9 +236,9 @@ export function Sidebar() {
         ref={navRef}
         aria-label="Main"
         inert={phone && !drawer}
-        className={`sticky top-0 z-40 flex h-screen shrink-0 flex-col px-4 py-2 motion-safe:transition-[width] motion-safe:duration-150 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:w-64 max-md:bg-(--shell) max-md:shadow-xl motion-safe:max-md:transition-transform motion-safe:max-md:duration-200 ${drawer ? "" : "max-md:-translate-x-full"} ${collapsed ? "w-16" : "w-64"}`}
+        className={`sticky top-0 z-40 flex h-screen shrink-0 flex-col px-4 py-2 t-layout max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:w-64 max-md:bg-(--shell) max-md:shadow-xl max-md:t-move ${drawer ? "" : "max-md:-translate-x-full"} ${collapsed ? "w-16" : "w-64"}`}
       >
-        <span ref={pill} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 rounded-tight bg-white opacity-0 shadow-sm ${slideReady ? "motion-safe:transition-[transform,width,height,opacity] motion-safe:duration-200 motion-safe:ease-out" : ""}`} />
+        <span ref={pill} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 rounded-tight bg-white opacity-0 shadow-sm ${slideReady ? "t-move" : ""}`} />
         <div className={`mb-2 flex ${collapsed ? "flex-col items-center gap-2" : "items-center gap-2"}`}>
           <Link href={me?.role === "requester" ? "/briefs" : "/my-day"} title="Brand Creative Hub" className={`flex min-w-0 flex-1 items-center gap-2 text-sm font-bold text-ink ${collapsed ? "justify-center" : ""}`}>
             <Logo size={32} />

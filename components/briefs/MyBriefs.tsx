@@ -47,7 +47,7 @@ function BriefCard({ p, today, people }: { p: Project; today: string; people: Ma
   const who = p.collaboratorNames?.[0] ?? people.get(p.collaboratorIds[0] ?? "");
   const text = excerpt(p);
   return (
-    <li className={`group relative flex flex-col rounded-loose border bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${input ? "border-warn-line" : late !== null ? "border-bad-line" : "border-line"}`}>
+    <li className={`group relative flex flex-col rounded-loose border bg-white p-6 shadow-sm t-fade hover:-translate-y-0.5 hover:shadow-md ${input ? "border-warn-line" : late !== null ? "border-bad-line" : "border-line"}`}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <IssueIcon level={p.issueType?.level ?? 0} typeName={p.issueType?.name} size={18} />
         <span className="text-xs font-medium text-muted">{p.issueType?.name ?? p.type}</span>

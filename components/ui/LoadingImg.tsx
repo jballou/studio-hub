@@ -14,7 +14,7 @@ export function LoadingImg({ src, className = "", eager }: { src: string; classN
         ref={(el) => { if (el && el.complete && el.naturalWidth > 0) setDone(true); }}
         src={src} alt="" decoding="async" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"}
         onLoad={() => setDone(true)} onError={() => setDone(true)}
-        className={`${className} transition-opacity duration-300 ${done ? "opacity-100" : "opacity-0"}`}
+        className={`${className} t-move ${done ? "opacity-100" : "opacity-0"}`}
       />
     </>
   );

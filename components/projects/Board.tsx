@@ -131,7 +131,7 @@ export function Board({
                 onDragOver={(e) => { if (dragged.current) { e.preventDefault(); setOver(col.id); } }}
                 onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}
                 onDrop={(e) => { e.preventDefault(); setOver(null); const c = dragged.current; dragged.current = null; if (c) move(c, col.id); }}
-                className={`rounded-tight bg-n-150 p-2 transition-shadow ${over === col.id ? "ring-2 ring-brand" : ""}`}
+                className={`rounded-tight bg-n-150 p-2 t-fade ${over === col.id ? "ring-2 ring-brand" : ""}`}
               >
                 <h2 className="mb-2 flex items-center gap-2 px-2 text-sm font-bold">
                   <Icon name={col.icon} size={16} />

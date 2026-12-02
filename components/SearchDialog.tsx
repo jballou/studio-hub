@@ -79,8 +79,8 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
             />
             {/* The magnifier slides out for an arrow once you type, as a hint that Enter opens the top match. */}
             <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted">
-              <span className={`absolute inset-0 transition duration-200 ${typing ? "translate-y-3 opacity-0" : ""}`}><Icon name="search" size={16} /></span>
-              <span className={`absolute inset-0 transition duration-200 ${typing ? "" : "-translate-y-3 opacity-0"}`}><Icon name="chevronRight" size={16} /></span>
+              <span className={`absolute inset-0 t-move ${typing ? "translate-y-3 opacity-0" : ""}`}><Icon name="search" size={16} /></span>
+              <span className={`absolute inset-0 t-move ${typing ? "" : "-translate-y-3 opacity-0"}`}><Icon name="chevronRight" size={16} /></span>
             </span>
           </div>
 

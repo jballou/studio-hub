@@ -47,7 +47,7 @@ function PreviewImage({ src, name, className }: { src: string; name: string; cla
       <img
         ref={(el) => { if (el && el.complete && el.naturalWidth > 0) setDone(true); }}
         src={src} alt={name} onLoad={() => setDone(true)} onError={() => setDone(true)}
-        className={`${className} transition-opacity duration-300 ${done ? "opacity-100" : "hidden opacity-0"}`}
+        className={`${className} t-move ${done ? "opacity-100" : "hidden opacity-0"}`}
       />
     </>
   );

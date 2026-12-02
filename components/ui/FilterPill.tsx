@@ -24,7 +24,7 @@ export function FilterPill({ label, value, onClear, children, width = "w-56" }: 
 
   return (
     <div ref={box} className="relative">
-      <div className={`inline-flex h-8 items-center rounded-round border text-sm font-medium transition-colors ${set ? "border-control bg-white" : "border-dashed border-control bg-transparent text-n-800 hover:bg-white"}`}>
+      <div className={`inline-flex h-8 items-center rounded-round border text-sm font-medium t-fade ${set ? "border-control bg-white" : "border-dashed border-control bg-transparent text-n-800 hover:bg-white"}`}>
         {set && (
           <button type="button" onClick={onClear} aria-label={`Clear ${label} filter`} title="Clear" className="flex h-8 items-center pl-4 pr-2 text-muted hover:text-ink">
             <Icon name="x" size={14} />
