@@ -265,7 +265,7 @@ export function ReviewWorkspace({ assetId }: { assetId: string }) {
           </button>
           <Menu
             items={[
-              ...(canShare ? [{ label: "Upload a new version", icon: "upload" as const, onSelect: () => router.push(`/submit?version=${asset.id}`) }] : []),
+              ...(me.role === "creative" ? [{ label: "Upload a new version", icon: "upload" as const, onSelect: () => router.push(`/submit?version=${asset.id}`) }] : []),
               ...(canShare ? [{ kind: "divider" as const }, { label: "Move to Trash", icon: "trash" as const, danger: true, onSelect: () => setTrashAsk(true) }] : []),
               ...(!isJira ? [
                 { kind: "divider" as const },

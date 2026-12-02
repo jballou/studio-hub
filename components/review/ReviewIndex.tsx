@@ -124,17 +124,19 @@ export function ReviewIndex() {
   const asked = others.filter(named);
   const rest = others.filter((g) => !named(g));
   const teamWide = me?.role === "creative";
+  // Only the creative team sends things for feedback. Everyone else reviews what is sent to them.
+  const canSubmit = !me || me.role === "creative";
   const count = (s: ReviewState) => mine.filter((g) => stateOf(g) === s).length;
 
   return (
     <main className="page">
       <div className="mb-4 flex items-center">
         <PageTitle>Review</PageTitle>
-        <Link href="/submit" className="btn btn-md btn-secondary ml-auto">Submit for feedback</Link>
+        {canSubmit && <Link href="/submit" className="btn btn-md btn-secondary ml-auto">Submit for feedback</Link>}
       </div>
       {assets === null ? <p className="text-sm text-muted">Loading…</p> : (
         <>
-          <section aria-labelledby="mine-h">
+          {(canSubmit || mine.length > 0) && <section aria-labelledby="mine-h">
             <h2 id="mine-h" className="text-xl font-bold">Submitted by you</h2>
             <div role="tablist" aria-label="Filter by status" className="mb-4 mt-2 flex flex-wrap gap-2">
               {([{ id: "all", label: "All", n: mine.length }, ...STATES.map((s) => ({ id: s.id, label: s.label, n: count(s.id) }))] as const).map((f) => (
@@ -144,7 +146,7 @@ export function ReviewIndex() {
               ))}
             </div>
             {mine.length === 0 ? (
-              <p className="rounded-loose border border-dashed border-control p-8 text-center text-sm text-muted">You haven&apos;t sent anything for feedback yet. <Link href="/submit" className="font-medium text-brand hover:underline">Submit for feedback</Link></p>
+              <p className="rounded-loose border border-dashed border-control p-8 text-center text-sm text-muted">{canSubmit ? <>You haven&apos;t sent anything for feedback yet. <Link href="/submit" className="font-medium text-brand hover:underline">Submit for feedback</Link></> : "You haven't sent anything."}</p>
             ) : (
               STATES.filter((s) => filter === "all" || filter === s.id).map((s) => {
                 const list = mine.filter((g) => stateOf(g) === s.id);
@@ -158,7 +160,14 @@ export function ReviewIndex() {
                 );
               })
             )}
-          </section>
+          </section>}
+
+          {!canSubmit && others.length === 0 && (
+            <section aria-labelledby="empty-h" className="rounded-loose border border-dashed border-control bg-white/70 p-12 text-center">
+              <h2 id="empty-h" className="text-xl font-bold">Nothing to review yet</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-muted">When the creative team sends you a design for feedback, it appears here and you&apos;ll get a notification. You can leave comments and approve it from this page.</p>
+            </section>
+          )}
 
           {(teamWide ? asked : others).length > 0 && (
             <section aria-labelledby="others-h" className="mt-8">

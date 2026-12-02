@@ -4,6 +4,7 @@ import { CloseButton } from "@/components/ui/CloseButton";
 import { useEffect } from "react";
 import Link from "next/link";
 import { Tag } from "@/components/ui/Tag";
+import { useMe } from "@/hooks/useMe";
 import { formatTime } from "@/lib/calendar/csv";
 import { dayLabel } from "@/lib/calendar/dates";
 import { ITEM_TYPES, type CalendarItem } from "@/lib/calendar/types";
@@ -37,6 +38,9 @@ export function ItemPanel({
   onClose: () => void;
 }) {
   const open = !!panel;
+  const me = useMe();
+  // Only the creative team sends designs for feedback.
+  const canSend = !me || me.role === "creative";
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -100,11 +104,11 @@ export function ItemPanel({
               ) : item.jiraKey && hasProject(item.jiraKey) ? (
                 <>
                   <Link href={`/projects/${item.jiraKey}`} className={primary}>Open project</Link>
-                  <Link href={feedbackHref} className={secondary}>Submit for feedback</Link>
+                  {canSend && <Link href={feedbackHref} className={secondary}>Submit for feedback</Link>}
                 </>
-              ) : (
+              ) : canSend ? (
                 <Link href={feedbackHref} className={primary}>Submit for feedback</Link>
-              )}
+              ) : null}
               {item.jiraKey && (
                 <a href={`${JIRA_BASE}/browse/${item.jiraKey}`} target="_blank" rel="noopener noreferrer" className={secondary}>Open in Jira</a>
               )}

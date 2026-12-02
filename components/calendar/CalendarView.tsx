@@ -6,13 +6,14 @@ import { Icon } from "@/components/ui/Icon";
 import { Callout, Tag } from "@/components/ui/Tag";
 import { formatTime } from "@/lib/calendar/csv";
 import { addDays, dayLabel, fromIso, monthGrid, monthLabel, shiftMonth, spanDays, startOfWeek, todayIso } from "@/lib/calendar/dates";
-import { loadSource, loadSources } from "@/lib/calendar/store";
+import { groupOf, loadSource, loadSources } from "@/lib/calendar/store";
 import { isJira, projectsRepo, tasksRepo } from "@/lib/data";
 import { MY_TASKS_SOURCE, tasksResult } from "@/lib/calendar/tasks";
 import { ITEM_TYPES, STATUSES, type CalendarItem, type CalendarSource, type ItemType, type SourceResult } from "@/lib/calendar/types";
 import { ItemPanel } from "./ItemPanel";
 import { STATUS_TONE, TYPE_BAR, TYPE_SHORT, TYPE_TONE } from "./meta";
 import { PageTitle } from "@/components/PageTitle";
+import { useMe } from "@/hooks/useMe";
 
 type View = "month" | "week" | "list";
 type Panel = { kind: "item"; id: string } | { kind: "day"; day: string } | null;
@@ -47,8 +48,14 @@ function Chip({ item, onOpen }: { item: CalendarItem; onOpen: () => void }) {
 
 export function CalendarView() {
   const [sources, setSources] = useState<CalendarSource[]>([]);
-  const [results, setResults] = useState<SourceResult[]>([]);
-  const [loading, setLoading] = useState(true);
+  const me = useMe();
+  // The calendar opens on my own projects and tasks. Other projects and linked calendars are loaded only when switched on.
+  const requester = me?.role === "requester";
+  const [showAll, setShowAll] = useState(false);
+  const [showLinked, setShowLinked] = useState(false);
+  const [cache, setCache] = useState<Record<string, SourceResult>>({});
+  const [tasksRes, setTasksRes] = useState<SourceResult | null>(null);
+  const [reload, setReload] = useState(0);
   const [view, setView] = useState<View>("month");
   const [cursor, setCursor] = useState(todayIso());
   const [types, setTypes] = useState<Set<ItemType>>(new Set());
@@ -75,33 +82,52 @@ export function CalendarView() {
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [menu]);
 
-  // Everything loads once. A task change only re-reads the tasks, never the Jira and sheet sources.
-  const load = useCallback(async () => {
-    setLoading(true);
-    // Demo mode links to projects it knows; with real Jira every MKTGCRTV ticket has a page here, so no lookup is needed.
-    if (!isJira) projectsRepo.listProjects("u-avery").then((ps) => setProjectKeys(new Set(ps.map((p) => p.jiraKey))));
-    const srcs = loadSources();
-    setSources([...srcs, MY_TASKS_SOURCE]);
-    const [loaded, mine] = await Promise.all([
-      Promise.all(srcs.map(loadSource)),
-      tasksRepo.list().then((s) => tasksResult(s.tasks)).catch(() => tasksResult([])),
-    ]);
-    setResults([...loaded, mine]);
-    setLoading(false);
+  useEffect(() => {
+    try { const v = JSON.parse(localStorage.getItem("calendar-scope-v1") ?? "{}"); // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShowAll(!!v.all); setShowLinked(!!v.linked); } catch { /* storage unavailable */ }
   }, []);
+  const setScope = (all: boolean, linked: boolean) => { setShowAll(all); setShowLinked(linked); try { localStorage.setItem("calendar-scope-v1", JSON.stringify({ all, linked })); } catch { /* ignore */ } };
 
-  const reloadTasks = useCallback(async () => {
-    const mine = await tasksRepo.list().then((s) => tasksResult(s.tasks)).catch(() => tasksResult([]));
-    setResults((cur) => [...cur.filter((r) => r.sourceId !== MY_TASKS_SOURCE.id), mine]);
-  }, []);
+  // Demo mode links to projects it knows; with real Jira every MKTGCRTV ticket has a page here, so no lookup is needed.
+  useEffect(() => { if (!isJira) projectsRepo.listProjects("u-avery").then((ps) => setProjectKeys(new Set(ps.map((p) => p.jiraKey)))); }, []);
 
   useEffect(() => {
+    if (isJira && !me) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
+    setSources([...loadSources(requester), MY_TASKS_SOURCE]);
+  }, [me, requester, reload]);
+
+  // Which sources the toggles ask for. Requesters only ever see their own projects, so they have no "all projects" switch.
+  const wanted = useMemo(() => sources.filter((s) => s.id !== MY_TASKS_SOURCE.id && (groupOf(s) === "mine" || (groupOf(s) === "all" && showAll && !requester) || (groupOf(s) === "linked" && showLinked))), [sources, showAll, showLinked, requester]);
+  const pending = wanted.some((s) => !cache[s.id]) || !tasksRes;
+
+  useEffect(() => {
+    let live = true;
+    const missing = wanted.filter((s) => !cache[s.id]);
+    if (missing.length === 0) return;
+    Promise.all(missing.map(async (s) => [s.id, await loadSource(s)] as const)).then((done) => { if (live) setCache((c) => ({ ...c, ...Object.fromEntries(done) })); });
+    return () => { live = false; };
+  }, [wanted, cache]);
+
+  const reloadTasks = useCallback(async () => {
+    setTasksRes(await tasksRepo.list().then((s) => tasksResult(s.tasks)).catch(() => tasksResult([])));
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    reloadTasks();
     // Tasks added or ticked off on My Day show up here without a reload.
     window.addEventListener("tasks-changed", reloadTasks);
     return () => window.removeEventListener("tasks-changed", reloadTasks);
-  }, [load, reloadTasks]);
+  }, [reloadTasks]);
+
+  const results = useMemo(() => {
+    const got = wanted.map((s) => cache[s.id]).filter((r): r is SourceResult => !!r);
+    // "All projects" already contains my projects, so my own copy is left out when it's on (otherwise each ticket shows twice).
+    const dropMine = showAll && !requester;
+    return [...got.filter((r) => !(dropMine && r.sourceId === "jira-mine")), ...(tasksRes ? [tasksRes] : [])];
+  }, [wanted, cache, tasksRes, showAll, requester]);
+  const loading = pending;
+  const refresh = () => { setCache({}); setReload((n) => n + 1); };
 
   const all = useMemo(() => results.flatMap((r) => r.items), [results]);
   const owners = useMemo(() => [...new Set(all.map((i) => i.owner))].sort(), [all]);
@@ -238,12 +264,19 @@ export function CalendarView() {
             <button onClick={() => setMenu(menu === "more" ? null : "more")} aria-label="More options" aria-expanded={menu === "more"} className={iconBtn}><Icon name="more" size={16} /></button>
             {menu === "more" && (
               <div className="absolute right-0 top-full z-20 mt-2 w-52 rounded-loose border border-line bg-white p-2 text-sm shadow-lg">
-                <button onClick={() => { load(); setMenu(null); }} className="flex w-full items-center gap-2 rounded-tight px-4 py-2 text-left hover:bg-n-150"><Icon name="refresh" size={14} /> Reload sources</button>
+                <button onClick={() => { refresh(); setMenu(null); }} className="flex w-full items-center gap-2 rounded-tight px-4 py-2 text-left hover:bg-n-150"><Icon name="refresh" size={14} /> Reload sources</button>
                 <Link href="/calendar/sources" className="flex w-full items-center gap-2 rounded-tight px-4 py-2 hover:bg-n-150"><Icon name="link" size={14} /> Sources ({sources.length})</Link>
               </div>
             )}
           </div>
         </div>
+      </div>
+
+      <div role="group" aria-label="Which calendars to show" className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted">Showing</span>
+        <span className="chip" data-on="true" aria-disabled="true" title="Always shown"><Icon name="check" size={14} /> My projects and tasks</span>
+        {!requester && <button onClick={() => setScope(!showAll, showLinked)} aria-pressed={showAll} className="chip" title="Every project in MKTGCRTV with a due date"><Icon name={showAll ? "check" : "plus"} size={14} /> All projects</button>}
+        <button onClick={() => setScope(showAll, !showLinked)} aria-pressed={showLinked} className="chip" title="Sheets and other calendars linked under Sources"><Icon name={showLinked ? "check" : "plus"} size={14} /> Linked calendars{sources.filter((x) => groupOf(x) === "linked").length > 0 ? ` (${sources.filter((x) => groupOf(x) === "linked").length})` : ""}</button>
       </div>
 
       {(types.size > 0 || owner || campaign || status || source) && (

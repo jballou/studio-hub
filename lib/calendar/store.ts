@@ -8,18 +8,26 @@ const KEY = "calendar-sources-v1";
 const BUILTIN: CalendarSource[] = [
   { id: "demo-social", name: "Social plan (sample sheet)", kind: "sheet", defaultType: "social", builtin: true },
   { id: "demo-launches", name: "PR, events & launches (sample sheet)", kind: "sheet", defaultType: "other", builtin: true },
-  { id: "jira-mktgcrtv", name: "MKTGCRTV (Jira, sample)", kind: "jira", defaultType: "other", jql: "project = MKTGCRTV AND duedate is not EMPTY", dateField: "Due date", builtin: true },
+  { id: "jira-mine", name: "My projects (Jira, sample)", kind: "jira", defaultType: "other", jql: "project = MKTGCRTV AND duedate is not EMPTY", dateField: "Due date", builtin: true },
+  { id: "jira-mktgcrtv", name: "All projects (Jira, sample)", kind: "jira", defaultType: "other", jql: "project = MKTGCRTV AND duedate is not EMPTY", dateField: "Due date", builtin: true },
 ];
 
-const JIRA_SOURCE: CalendarSource = {
-  id: "jira-mktgcrtv", name: "MKTGCRTV (Jira)", kind: "jira", defaultType: "other", builtin: true,
-  jql: "project = MKTGCRTV AND duedate is not EMPTY AND statusCategory != Done ORDER BY duedate ASC", dateField: "duedate",
-};
+const OPEN_DUE = "project = MKTGCRTV AND duedate is not EMPTY AND statusCategory != Done";
+const JIRA_ALL: CalendarSource = { id: "jira-mktgcrtv", name: "All projects (Jira)", kind: "jira", defaultType: "other", builtin: true, jql: `${OPEN_DUE} ORDER BY duedate ASC`, dateField: "duedate" };
+/** What the calendar shows by default. Requesters' queries are narrowed on the server to what they submitted or are copied on, so they need no extra clause. */
+const jiraMine = (requester: boolean): CalendarSource => ({
+  id: "jira-mine", name: "My projects (Jira)", kind: "jira", defaultType: "other", builtin: true, dateField: "duedate",
+  jql: `${OPEN_DUE}${requester ? "" : " AND (assignee = currentUser() OR reporter = currentUser())"} ORDER BY duedate ASC`,
+});
 
-export function loadSources(): CalendarSource[] {
+/** "mine": my projects and tasks (always on). "all": every project I can see. "linked": sheets and any Jira queries added under Sources. */
+export type SourceGroup = "mine" | "all" | "linked";
+export const groupOf = (s: Pick<CalendarSource, "id">): SourceGroup => (s.id === "jira-mine" || s.id === "my-tasks" ? "mine" : s.id === "jira-mktgcrtv" ? "all" : "linked");
+
+export function loadSources(requester = false): CalendarSource[] {
   let saved: CalendarSource[] = [];
   try { saved = JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { /* ignore corrupt data */ }
-  return [...(isJira ? [JIRA_SOURCE] : BUILTIN), ...saved];
+  return [...(isJira ? [jiraMine(requester), JIRA_ALL] : BUILTIN), ...saved];
 }
 
 export function saveUserSources(all: CalendarSource[]): boolean {
@@ -50,7 +58,9 @@ export async function loadSource(src: CalendarSource): Promise<SourceResult> {
     }
     if (src.kind === "jira") {
       // Real adapter: query Jira with the signed-in user's token using src.jql and src.dateField.
-      return { sourceId: src.id, items: src.id === "jira-mktgcrtv" ? demoJiraItems() : [], warnings: ["Sample data. Live Jira sync needs Atlassian sign-in."], loadedAt: new Date().toISOString() };
+      const sample = demoJiraItems();
+      const items = src.id === "jira-mktgcrtv" ? sample : src.id === "jira-mine" ? sample.filter((i) => i.owner === "Avery Chen").map((i) => ({ ...i, id: `jira-mine:${i.jiraKey}`, sourceId: src.id, sourceName: src.name })) : [];
+      return { sourceId: src.id, items, warnings: ["Sample data. Live Jira sync needs Atlassian sign-in."], loadedAt: new Date().toISOString() };
     }
     const text = src.csv ?? (src.url ? await fetchSheetCsv(src.url) : "");
     if (!text) return fail("No sheet link or CSV on this source.");

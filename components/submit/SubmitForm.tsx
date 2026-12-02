@@ -10,6 +10,7 @@ import { TicketPicker } from "./TicketPicker";
 import { FramePicker } from "./FramePicker";
 import { UploadZone, type Upload } from "./UploadZone";
 import { uploadReviewFile } from "@/lib/data/uploads";
+import Link from "next/link";
 import { useMe } from "@/hooks/useMe";
 import { isJira, peopleRepo, projectsRepo, repo } from "@/lib/data";
 import { addedFrameIds, defaultBatchTitle, figmaFrameItem, itemKey, toSubmitInput, type BatchInfo, type BatchItem } from "@/lib/batch";
@@ -307,6 +308,15 @@ export function SubmitForm() {
     if (first) router.push(`/review/${first}`);
     else setBusy(false);
   };
+
+  if (me && me.role !== "creative") {
+    return (
+      <main className="page [&>*:not(.fixed)]:max-w-2xl">
+        <PageTitle>Submit for feedback</PageTitle>
+        <p className="mt-2 text-sm text-muted">The creative team sends designs out for feedback. When one is sent to you, you&apos;ll get a notification and it will be waiting under <Link href="/review" className="font-medium text-brand hover:underline">Review</Link>.</p>
+      </main>
+    );
+  }
 
   return (
     <main className="page [&>*:not(.fixed)]:max-w-2xl">

@@ -1,7 +1,7 @@
 import { errorResponse, jiraSession } from "@/lib/jira/session";
 import { actorOf } from "@/lib/store/reviewSession";
 import { getAsset, listAssets, submit, validateSubmission } from "@/lib/store/review";
-import { audit } from "@/lib/store/users";
+import { AdminError, audit } from "@/lib/store/users";
 import { notify } from "@/lib/store/notifications";
 
 /** GET /api/review/assets[?project=KEY]   designs you can open. */
@@ -19,6 +19,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const s = await jiraSession(req);
+    // Only the creative team sends designs out; everyone else reviews what they are sent.
+    if (s.role !== "creative") throw new AdminError(403, "Only the creative team can submit designs for feedback.");
     const input = validateSubmission(await req.json().catch(() => ({})));
     const res = await submit(actorOf(s), input);
     // Tell the people asked to review. A batch folds into one line (same key) with a count.
