@@ -27,6 +27,7 @@ async function SignIn({ searchParams }: { searchParams: PageProps<"/signin">["se
   return (
     <SignInCard
       error={error ? MESSAGES[error] ?? "Something went wrong signing in. Try again." : undefined}
+      errorCode={error}
       callbackUrl={callbackUrl}
       site={process.env.JIRA_SITE_URL?.replace(/^https?:\/\//, "").replace(/\/$/, "")}
       action={async (formData: FormData) => {
