@@ -1,3 +1,4 @@
+import { get } from "@vercel/blob";
 import { errorResponse, jiraSession } from "@/lib/jira/session";
 import { fileInfo, filesAvailable, streamRange } from "@/lib/store/files";
 
@@ -8,6 +9,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ path: st
   try {
     await jiraSession(req);
     const parts = (await params).path.map((p) => decodeURIComponent(p));
+    // /b/<uuid>/<name>: a file uploaded straight to Vercel Blob.
+    if (parts.length === 3 && parts[0] === "b") {
+      if (!/^[0-9a-f-]{36}$/.test(parts[1]) || !PART_RE.test(parts[2]) || parts[2] === "." || parts[2] === "..") return Response.json({ error: "Not found." }, { status: 404 });
+      return serveFromBlob(`review/${parts[1]}/${parts[2]}`, req.headers.get("range"));
+    }
     if (parts.length !== 2 || !parts.every((p) => PART_RE.test(p) && p !== "." && p !== "..")) return Response.json({ error: "Not found." }, { status: 404 });
     const range = req.headers.get("range");
     if (filesAvailable()) return serveFromRedis(parts[0], range);
@@ -33,4 +39,19 @@ async function serveFromRedis(id: string, range: string | null): Promise<Respons
   }
   h.set("Content-Length", String(meta.size));
   return new Response(streamRange(meta, 0, meta.size - 1), { status: 200, headers: h });
+}
+
+/**
+ * A file kept in the private Blob store, streamed to a signed-in person. Range is passed to Blob so video and audio can seek;
+ * if Blob answers with the whole file instead, that is sent as it is and the player still works (it just seeks by downloading).
+ */
+async function serveFromBlob(pathname: string, range: string | null): Promise<Response> {
+  const r = await get(pathname, { access: "private", ...(range ? { headers: { Range: range } } : {}) });
+  if (!r || r.statusCode !== 200) return Response.json({ error: "Not found." }, { status: 404 });
+  const h = new Headers({ "Content-Type": r.blob.contentType, "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600" });
+  const part = r.headers.get("content-range");
+  const length = r.headers.get("content-length");
+  if (length) h.set("Content-Length", length);
+  if (part) { h.set("Content-Range", part); return new Response(r.stream, { status: 206, headers: h }); }
+  return new Response(r.stream, { status: 200, headers: h });
 }

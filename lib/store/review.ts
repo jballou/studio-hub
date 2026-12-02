@@ -4,6 +4,7 @@
 // commenting at once both land.
 import type { Anchor, Asset, ShareChange, AssetKind, AssetVersion, Person, ReviewState, SourceKind, SubmitInput, Thread } from "@/lib/types";
 import { asSeverity } from "@/lib/types";
+import { del } from "@vercel/blob";
 import { deleteFile, filesAvailable } from "./files";
 import { deleteDoc, readDoc, updateDoc } from "./doc";
 import { AdminError } from "./users";
@@ -306,7 +307,9 @@ export async function purge(opts: { ids?: string[]; expiredOnly: boolean }): Pro
   // Files and comment documents go after the records, best effort: an orphan file is harmless, a dangling record is not.
   for (const v of removed) {
     await deleteDoc(threadsName(v.id)).catch(() => undefined);
-    if (v.src.startsWith(FILE_PREFIX) && filesAvailable()) await deleteFile(v.src.slice(FILE_PREFIX.length).split("/")[0]).catch(() => undefined);
+    const blob = /^\/api\/review\/file\/b\/([0-9a-f-]{36})\/([^/]+)$/.exec(v.src);
+    if (blob) await del(`review/${blob[1]}/${decodeURIComponent(blob[2])}`).catch(() => undefined);
+    else if (v.src.startsWith(FILE_PREFIX) && filesAvailable()) await deleteFile(v.src.slice(FILE_PREFIX.length).split("/")[0]).catch(() => undefined);
   }
   return new Set(removed.map((v) => v.assetId)).size;
 }

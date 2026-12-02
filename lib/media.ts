@@ -29,5 +29,11 @@ export const ACCEPT = ["image/*", "video/*", "audio/*", "application/pdf", ...Ob
 
 export const AUDIO_EXTENSIONS = Object.keys(AUDIO);
 
-/** Largest file the Hub stores itself (per upload). Bigger videos are shared as a link. */
+/** Largest file the Hub keeps in its own database (used only if Blob storage isn't connected). */
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+/** Largest upload when Vercel Blob is connected. Files go from the browser straight to Blob in parts. Change this one number to raise or lower it. */
+export const MAX_BLOB_UPLOAD_BYTES = 1024 * 1024 * 1024;
+/** What an upload may be: pictures, video, audio and PDFs. */
+export const UPLOAD_CONTENT_TYPES = ["image/*", "video/*", "audio/*", "application/pdf"];
+/** Review files in Blob live at review/<uuid>/<name>; this keeps names to safe characters. */
+export const safeUploadName = (name: string): string => (name.replace(/[^A-Za-z0-9._ ()+-]/g, "_").replace(/^\.+/, "").slice(-160) || "file");

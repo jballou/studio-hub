@@ -16,7 +16,7 @@ import { isJira, peopleRepo, projectsRepo, repo } from "@/lib/data";
 import { addedFrameIds, defaultBatchTitle, figmaFrameItem, itemKey, toSubmitInput, type BatchInfo, type BatchItem } from "@/lib/batch";
 import { parseFigmaLink } from "@/lib/figma";
 import { parseSource, SHAPES, type DriveType, type Shape } from "@/lib/sources";
-import { AUDIO_EXTENSIONS, MAX_UPLOAD_BYTES, kindFromFile, mimeOf } from "@/lib/media";
+import { AUDIO_EXTENSIONS, MAX_BLOB_UPLOAD_BYTES, kindFromFile, mimeOf } from "@/lib/media";
 import { localTimezone, timezoneOptions, zonedToInstant } from "@/lib/time";
 import type { Asset, AssetKind, Device, Person, Project, SourceKind } from "@/lib/types";
 import { PageTitle } from "@/components/PageTitle";
@@ -212,7 +212,7 @@ export function SubmitForm() {
     for (const f of list) {
       const kind = kindFromFile(f);
       if (!kind) { bad.push(f.name); continue; }
-      if (isJira && f.size > MAX_UPLOAD_BYTES) { setUploadFailed((cur) => [...cur, `${f.name}: that's ${(f.size / 1e6).toFixed(0)} MB and uploads are limited to ${MAX_UPLOAD_BYTES / 1024 / 1024} MB for now. For bigger videos, share a Google Drive or Figma link instead.`]); continue; }
+      if (isJira && f.size > MAX_BLOB_UPLOAD_BYTES) { setUploadFailed((cur) => [...cur, `${f.name}: that's ${(f.size / 1e6).toFixed(0)} MB and uploads are limited to ${MAX_BLOB_UPLOAD_BYTES / 1024 / 1024} MB. For bigger videos, share a Google Drive or Figma link instead.`]); continue; }
       // Warn (don't block) when this browser can't play it, e.g. AIFF outside Safari. Reviewers may be on other browsers too.
       const mime = mimeOf(f);
       if (kind === "audio" && mime && document.createElement("audio").canPlayType(mime) === "") cantPlay.push(f.name);
@@ -345,7 +345,7 @@ export function SubmitForm() {
         {source === "upload" ? (
           <div>
             <span className="mb-2 block text-sm font-bold">Files</span>
-            <UploadZone uploads={uploads} onFiles={addFiles} onCancel={cancelUpload} hint={`Image, video, audio (MP3, M4A, WAV…) or PDF${isJira ? `, up to ${MAX_UPLOAD_BYTES / 1024 / 1024} MB each` : ""}. Audio is played in the browser and each comment is stamped with the time.`} />
+            <UploadZone uploads={uploads} onFiles={addFiles} onCancel={cancelUpload} hint={`Image, video, audio (MP3, M4A, WAV…) or PDF${isJira ? `, up to ${MAX_BLOB_UPLOAD_BYTES >= 1024 ** 3 ? `${MAX_BLOB_UPLOAD_BYTES / 1024 ** 3} GB` : `${MAX_BLOB_UPLOAD_BYTES / 1024 ** 2} MB`} each` : ""}. Audio is played in the browser and each comment is stamped with the time.`} />
             {uploadFailed.length > 0 && <span role="alert" className="mt-2 block text-xs text-bad-fg">Couldn&apos;t upload {uploadFailed.join(" · ")}</span>}
             {uploadNote?.bad.length ? <span role="alert" className="mt-2 block text-xs text-bad-fg">Skipped {uploadNote.bad.join(", ")}: that file type isn&apos;t supported. Use an image, video, audio ({AUDIO_EXTENSIONS.slice(0, 6).join(", ")}…) or PDF.</span> : null}
             {uploadNote?.cantPlay.length ? <span role="alert" className="mt-2 block text-xs text-warn-fg">This browser can&apos;t play {uploadNote.cantPlay.join(", ")}, so some reviewers may not either. MP3, M4A and WAV work everywhere.</span> : null}
