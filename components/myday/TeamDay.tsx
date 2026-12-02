@@ -7,9 +7,12 @@ import { StaleNotice } from "@/components/ui/StaleNotice";
 import { Callout, StatusTag, Tag } from "@/components/ui/Tag";
 import { IssueIcon } from "@/components/ui/IssueIcon";
 import { teamRepo } from "@/lib/data";
-import { addDay, completion, focusList, ganttBars, localDay, onTimeScore, STATUS_META, tileItems, type TileKind } from "@/lib/myday/plan";
+import { addDay, completion, focusList, ganttBars, localDay, STATUS_META, tileItems, type TileKind } from "@/lib/myday/plan";
 import type { Person, Project } from "@/lib/types";
-import { Gantt, Gauge, ScoreMeter } from "./Charts";
+import { Gantt, Gauge } from "./Charts";
+import { SlaHealthCard } from "./SlaHealthCard";
+import { healthFor, useSlaData } from "@/hooks/useSlaHealth";
+import { SLA_MIN_SAMPLE } from "@/lib/sla";
 import { Card, Tile } from "./MyDay";
 
 const WINDOWS = [{ id: "3", label: "3 days", days: 3 }, { id: "7", label: "Week", days: 7 }, { id: "30", label: "Month", days: 30 }] as const;
@@ -58,7 +61,9 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
   const list = useMemo(() => projects ?? [], [projects]);
   const tiles = useMemo(() => (today ? Object.fromEntries(KINDS.map((k) => [k, tileItems(k, list, [], today).tickets.length])) as Record<TileKind, number> : null), [list, today]);
   const comp = useMemo(() => completion(list, [], today ?? undefined), [list, today]);
-  const score = useMemo(() => (today ? onTimeScore(list, [], today) : null), [list, today]);
+  const sla = useSlaData(true);
+  // One person's health when a person is open, the whole team's on the team view.
+  const health = useMemo(() => (sla && today ? healthFor(sla, today, everyone ? undefined : person) : null), [sla, today, everyone, person]);
   const focus = useMemo(() => (today ? focusList(list, [], today) : []), [list, today]);
   const winDef = WINDOWS.find((w) => w.id === win)!;
   const winStart = today ? addDay(today, shift * winDef.days) : "";
@@ -71,9 +76,9 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
     return members.map((m) => {
       const mine = list.filter((p) => p.assigneeId === m.id);
       const count = (k: TileKind) => tileItems(k, mine, [], today).tickets.length;
-      return { m, open: count("open"), due: count("due"), blocked: count("blocked"), overdue: count("overdue"), done: count("done"), score: onTimeScore(mine, [], today).score };
+      return { m, open: count("open"), due: count("due"), blocked: count("blocked"), overdue: count("overdue"), done: count("done"), sla: sla ? healthFor(sla, today, m.id) : null };
     }).sort((a, b) => b.overdue - a.overdue || b.open - a.open);
-  }, [list, members, today, everyone]);
+  }, [list, members, today, everyone, sla]);
 
   return (
     <main className="page">
@@ -106,7 +111,7 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
                 <Card title="By person" hint="Open a person to see their work">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="text-xs text-muted"><tr><th className="pb-2 pr-4 font-medium">Person</th><th className="pb-2 pr-4 font-medium">Open</th><th className="pb-2 pr-4 font-medium">Due today</th><th className="pb-2 pr-4 font-medium">Blocked</th><th className="pb-2 pr-4 font-medium">Overdue</th><th className="pb-2 pr-4 font-medium">Done (14d)</th><th className="pb-2 font-medium">On time</th></tr></thead>
+                      <thead className="text-xs text-muted"><tr><th className="pb-2 pr-4 font-medium">Person</th><th className="pb-2 pr-4 font-medium">Open</th><th className="pb-2 pr-4 font-medium">Due today</th><th className="pb-2 pr-4 font-medium">Blocked</th><th className="pb-2 pr-4 font-medium">Overdue</th><th className="pb-2 pr-4 font-medium">Done (14d)</th><th className="pb-2 font-medium" title="Share of finished tickets within their target turnaround, last 90 days">SLA health</th></tr></thead>
                       <tbody>
                         {perPerson.map((r) => (
                           <tr key={r.m.id} className="border-t border-line">
@@ -115,7 +120,7 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
                             <td className={`py-2 pr-4 tabular-nums ${r.blocked ? "text-bad-fg font-bold" : ""}`}>{r.blocked}</td>
                             <td className={`py-2 pr-4 tabular-nums ${r.overdue ? "text-bad-fg font-bold" : ""}`}>{r.overdue}</td>
                             <td className="py-2 pr-4 tabular-nums">{r.done}</td>
-                            <td className="py-2 tabular-nums">{r.score === null ? "–" : `${r.score}%`}</td>
+                            <td className="py-2 tabular-nums" title={r.sla && r.sla.n < SLA_MIN_SAMPLE ? `Needs ${SLA_MIN_SAMPLE} finished tickets in the last 90 days to show` : undefined}>{r.sla && r.sla.n >= SLA_MIN_SAMPLE && r.sla.score !== null ? `${r.sla.score}%` : "–"}</td>
                           </tr>
                         ))}
                         {perPerson.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-muted">No one on the creative team has signed in yet.</td></tr>}
@@ -175,8 +180,7 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
                 ]}
               />
               <div className="mt-4 border-t border-line pt-4">
-                <div className="mb-2 flex items-baseline justify-between text-sm"><span className="font-bold">On-time score</span>{score && score.score !== null && <span className="text-xs text-muted">{score.onTime} on time · {score.late} late</span>}</div>
-                <ScoreMeter score={score?.score ?? null} compact />
+                <SlaHealthCard health={health} who={everyone ? "the team's" : "your"} />
               </div>
             </Card>
           </div>

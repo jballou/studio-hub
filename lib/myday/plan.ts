@@ -153,32 +153,6 @@ export function statusBreakdown(projects: Project[], tasks: PersonalTask[]): { k
   return STATUS_META.map((m) => ({ ...m, count: counts.get(m.key) ?? 0 }));
 }
 
-export type OnTime = { score: number | null; onTime: number; late: number };
-
-/**
- * Share of dated work that is not late. An open item is late once its deadline has passed; a finished task is
- * late if it was ticked off after its date. Tickets count while open, and for 14 days after they close.
- */
-export function onTimeScore(projects: Project[], tasks: PersonalTask[], today: string): OnTime {
-  let onTime = 0, late = 0;
-  for (const p of projects) {
-    if (!p.deadline) continue;
-    if (p.group === "closed") {
-      if (p.resolvedAt) { if (p.resolvedAt > p.deadline) late++; else onTime++; }
-      continue;
-    }
-    if (p.deadline < today) late++; else onTime++;
-  }
-  for (const t of tasks) {
-    if (!t.date) continue;
-    if (t.done) { if (t.doneAt && localDay(new Date(t.doneAt)) > t.date) late++; else onTime++; }
-    else if (t.date < today) late++;
-    else onTime++;
-  }
-  const total = onTime + late;
-  return { score: total ? Math.round((onTime / total) * 100) : null, onTime, late };
-}
-
 export type Timeline = { pct: number; daysLeft: number | null; state: "ok" | "watch" | "late" | "none"; from: string; to: string };
 
 /** Where a ticket is between the day it was submitted and its deadline. */

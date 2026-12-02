@@ -21,6 +21,11 @@ async function doc(): Promise<BlocksDoc> {
   return data;
 }
 
+/** Every block, active and cleared. Used for reporting how long work sat waiting. */
+export async function allBlocks(): Promise<Block[]> {
+  return (await doc()).blocks;
+}
+
 export async function activeBlocks(keys?: string[]): Promise<Block[]> {
   const d = await doc();
   return d.blocks.filter((b) => b.status === "active" && (!keys || keys.includes(b.key)));

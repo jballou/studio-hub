@@ -73,20 +73,6 @@ export function TimelineMeter({ t, label }: { t: Timeline; label: string }) {
   );
 }
 
-/** Big percentage with a bar. Bar color follows the score band; the number stays in ink. */
-export function ScoreMeter({ score, compact }: { score: number | null; compact?: boolean }) {
-  if (score === null) return <p className="text-sm text-muted">Add a deadline to a task to start your score.</p>;
-  const color = score >= 80 ? "var(--color-data-ok)" : score >= 50 ? "var(--color-data-watch)" : "var(--color-data-late)";
-  return (
-    <div>
-      <div className="flex items-baseline gap-2"><span className={`${compact ? "text-2xl" : "text-5xl"} font-bold tabular-nums`}>{score}</span><span className="text-lg font-bold text-muted">%</span></div>
-      <div role="meter" aria-label="On-time score" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score} className="mt-2 h-2.5 overflow-hidden rounded-round bg-n-150">
-        <div className="h-full rounded-round" style={{ width: `${Math.max(score, 2)}%`, background: color }} />
-      </div>
-    </div>
-  );
-}
-
 /** Day-by-day bars for my tickets. Each bar runs from the day it was submitted to its deadline, clipped to the window. */
 export function Gantt({ bars, days, today, start }: { bars: GanttBar[]; days: string[]; today: string; start: string }) {
   const n = days.length;

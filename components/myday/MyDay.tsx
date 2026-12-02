@@ -14,8 +14,10 @@ import { pastDueDays, pastDueWords } from "@/lib/pastdue";
 import { activityRepo, googleRepo, GoogleUnavailable, isJira, projectsRepo, tasksRepo, type ActivityItem, type GoogleStatus } from "@/lib/data";
 import { useMe } from "@/hooks/useMe";
 import { celebrate } from "@/lib/celebrate";
-import { addDay, completion, focusList, ganttBars, hm, localDay, minutes, onTimeScore, openSlots, relativeTime, suggest, taskInstant, timeline, tileItems, type TileKind, STAGES_ORDER, STATUS_META, type DayEvent, type FocusItem } from "@/lib/myday/plan";
-import { Gantt, Gauge, ScoreMeter, TimelineMeter } from "./Charts";
+import { addDay, completion, focusList, ganttBars, hm, localDay, minutes, openSlots, relativeTime, suggest, taskInstant, timeline, tileItems, type TileKind, STAGES_ORDER, STATUS_META, type DayEvent, type FocusItem } from "@/lib/myday/plan";
+import { Gantt, Gauge, TimelineMeter } from "./Charts";
+import { SlaHealthCard } from "./SlaHealthCard";
+import { healthFor, useSlaData } from "@/hooks/useSlaHealth";
 import { NoStartTag, PlanWork } from "@/components/projects/PlanWork";
 import { needsStartDate } from "@/lib/startdate";
 import { PlanWorkCard } from "./PlanWorkCard";
@@ -147,7 +149,8 @@ export function MyDay({ headerExtra }: { /** shown beside the Add new task butto
   const done = (tasks ?? []).filter((t) => t.done);
   const dateLabel = today ? new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "";
 
-  const score = useMemo(() => (today && projects ? onTimeScore(projects, tasks ?? [], today) : null), [projects, tasks, today]);
+  const sla = useSlaData(me?.role === "creative" || !isJira);
+  const health = useMemo(() => (sla && today ? healthFor(sla, today, me?.id) : null), [sla, today, me?.id]);
   const comp = useMemo(() => completion(projects ?? [], tasks ?? [], today ?? undefined), [projects, tasks, today]);
   // Each tile's number is the length of the list it opens, so the two can never disagree.
   const tiles = useMemo(() => {
@@ -256,8 +259,7 @@ export function MyDay({ headerExtra }: { /** shown beside the Add new task butto
                 ]}
               />
               <div className="mt-4 border-t border-line pt-4">
-                <div className="mb-2 flex items-baseline justify-between text-sm"><span className="font-bold">On-time score</span>{score && score.score !== null && <span className="text-xs text-muted">{score.onTime} on time · {score.late} late</span>}</div>
-                <ScoreMeter score={score?.score ?? null} compact />
+                <SlaHealthCard health={health} />
               </div>
             </Card>
           </div>
