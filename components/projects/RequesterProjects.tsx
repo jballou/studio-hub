@@ -118,6 +118,8 @@ export function RequesterProjects() {
     return [...m].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
   }, [all, me]);
 
+  const filtersOn = needAction || unreadOnly || !!mine || !!status || !!person || !!before;
+  const clearFilters = () => { setNeedAction(false); setUnreadOnly(false); setMine(""); setStatus(""); setPerson(""); setBefore(""); };
   const term = q.trim().toLowerCase();
   const shown = useMemo(() => all.filter((p) =>
     (!mine || (mine === "copied") === isCopied(p)) && (!needAction || needs(p)) && (!unreadOnly || hasUnread(p)) && (!status || (p.statusName ?? p.stage) === status) &&
@@ -164,6 +166,7 @@ export function RequesterProjects() {
             </div>
           )}
         </FilterPill>
+        {filtersOn && <button onClick={clearFilters} className="btn btn-sm btn-ghost text-muted"><Icon name="x" size={14} /> Clear filters</button>}
         <div className="ml-auto flex items-center gap-2">
           {searching && <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects" className="h-8 w-48 rounded-round border border-control bg-white px-4 text-sm" />}
           <button onClick={() => { if (searching) setQ(""); setSearching(!searching); }} aria-label={searching ? "Close search" : "Search projects"} aria-pressed={searching} className="btn btn-sm btn-icon btn-ghost"><Icon name={searching ? "x" : "search"} size={16} /></button>
