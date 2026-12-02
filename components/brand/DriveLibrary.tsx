@@ -219,8 +219,8 @@ export function DriveLibrary({ kind, title, action, noMatch }: { kind: Kind; tit
         <ul className={`grid gap-4 ${view === "large" ? "grid-cols-[repeat(auto-fill,minmax(22rem,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]"}`}>
           {files.map((f, n) => (
             <li key={f.id} className={`card tile-hover overflow-hidden ${view === "small" ? "rounded-tight" : ""}`}>
-              <button onClick={() => setOpen(f)} className={`relative block aspect-[4/3] w-full ${bgOf(f)}`} aria-label={`Preview ${f.name}`}>
-                <LoadingImg src={thumb(kind, f.id, f.mimeType, view === "large" ? 800 : 320)} eager={n < 6} className="h-full w-full object-cover" />
+              <button onClick={() => setOpen(f)} className="relative block aspect-[4/3] w-full overflow-hidden bg-n-150" aria-label={`Preview ${f.name}`}>
+                <LoadingImg checker={f.mimeType === "image/png"} src={thumb(kind, f.id, f.mimeType, view === "large" ? 800 : 320)} eager={n < 6} className="h-full w-full object-cover" />
               </button>
               {view === "large" ? (
                 <div className="flex items-center justify-between gap-2 p-4">
@@ -306,8 +306,8 @@ export function DriveLibrary({ kind, title, action, noMatch }: { kind: Kind; tit
                     <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
                       {related.map((rid) => (
                         <li key={rid}>
-                          <button onClick={() => setOpen({ id: rid, name: tags[rid].n, mimeType: tags[rid].m, folder: false, size: tags[rid].s })} className={`relative block aspect-[4/3] w-full overflow-hidden rounded-tight ${bgOf({ mimeType: tags[rid].m } as Item)}`} aria-label={`Open ${tags[rid].n}`}>
-                            <LoadingImg src={thumb(kind, rid, tags[rid].m, 320)} className="h-full w-full object-cover" />
+                          <button onClick={() => setOpen({ id: rid, name: tags[rid].n, mimeType: tags[rid].m, folder: false, size: tags[rid].s })} className="relative block aspect-[4/3] w-full overflow-hidden rounded-tight bg-n-150" aria-label={`Open ${tags[rid].n}`}>
+                            <LoadingImg checker={tags[rid].m === "image/png"} src={thumb(kind, rid, tags[rid].m, 320)} className="h-full w-full object-cover" />
                           </button>
                         </li>
                       ))}

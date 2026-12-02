@@ -18,6 +18,10 @@ import { useMe } from "@/hooks/useMe";
 type View = "month" | "week" | "list";
 type Panel = { kind: "item"; id: string } | { kind: "day"; day: string } | null;
 
+/** How many grey placeholder chips a day shows while the calendar loads: 0 to 2, the same every time so it doesn't flicker. */
+const placeholders = (d: string) => { let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 3; };
+const Skeletons = ({ n }: { n: number }) => <>{Array.from({ length: n }, (_, k) => <div key={k} className="skeleton h-6 w-full" aria-hidden="true" />)}</>;
+
 const byTime = (a: CalendarItem, b: CalendarItem) => (a.time ?? 1e9) - (b.time ?? 1e9) || a.title.localeCompare(b.title);
 const sel = "rounded-tight border border-control bg-white px-2 py-2 text-sm";
 const iconBtn = "relative flex h-8 w-8 items-center justify-center rounded-tight border border-control bg-white hover:bg-n-150";
@@ -188,7 +192,8 @@ export function CalendarView() {
   const flip = () => { const next = order === "newest" ? "oldest" : "newest"; setOrder(next); try { localStorage.setItem("calendar-order", next); } catch { /* ignore */ } };
 
   return (
-    <main className="page">
+    <main className="page" aria-busy={loading}>
+      <p role="status" className="sr-only">{loading ? "Loading the calendar" : ""}</p>
       <div className="mb-4 flex flex-wrap items-center gap-4">
         <PageTitle>Calendar</PageTitle>
         <div className="flex items-center gap-2">
@@ -318,6 +323,7 @@ export function CalendarView() {
                     <span className={`flex h-6 min-w-6 items-center justify-center rounded-round px-2 text-xs ${d === today ? "bg-brand font-bold text-n-50" : inMonth ? "font-medium" : "text-n-650"}`}>{fromIso(d).getDate()}</span>
                   </div>
                   <div className="space-y-2">
+                    {loading && list.length === 0 && <Skeletons n={placeholders(d)} />}
                     {list.slice(0, 3).map((i) => <Chip key={i.id + d} item={i} onOpen={() => open(i.id)} />)}
                     {list.length > 3 && <button onClick={() => setPanel({ kind: "day", day: d })} className="text-xs font-medium text-brand hover:underline">+{list.length - 3} more</button>}
                   </div>
@@ -334,6 +340,7 @@ export function CalendarView() {
             <section key={d} className={`min-h-64 rounded-tight border bg-white p-2 ${d === today ? "border-brand" : "border-line"}`}>
               <header className="mb-2 flex items-baseline gap-2 text-sm"><b>{dayLabel(d, { weekday: "short" })}</b><span className="text-muted">{fromIso(d).getDate()}</span></header>
               <div className="space-y-2">
+                {loading && !byDay.has(d) && Array.from({ length: placeholders(d) }, (_, k) => <div key={k} className="skeleton h-16 w-full" aria-hidden="true" />)}
                 {(byDay.get(d) ?? []).map((i) => (
                   <button key={i.id + d} onClick={() => open(i.id)} className="block w-full rounded-tight border border-line p-2 text-left text-xs hover:bg-n-150">
                     <span className="mb-2 flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-round" style={{ background: TYPE_BAR[i.type] }} aria-hidden /><Tag tone={TYPE_TONE[i.type]}>{TYPE_SHORT[i.type]}</Tag>{i.time != null && <span className="text-muted">{formatTime(i.time)}</span>}</span>
@@ -357,7 +364,10 @@ export function CalendarView() {
               <Icon name={allFolded ? "chevronsUpDown" : "chevronsDownUp"} size={16} />
             </button>
           </div>
-          {listMonths.length === 0 && <p className="rounded-loose border border-dashed border-control bg-white/60 p-8 text-center text-sm text-muted">No items match these filters.</p>}
+          {loading && listMonths.length === 0 && (
+            <ul className="space-y-2" aria-hidden="true">{Array.from({ length: 6 }, (_, k) => <li key={k} className="skeleton h-12 w-full" />)}</ul>
+          )}
+          {!loading && listMonths.length === 0 && <p className="rounded-loose border border-dashed border-control bg-white/60 p-8 text-center text-sm text-muted">No items match these filters.</p>}
           {listMonths.map((m) => {
             const expanded = !folded.has(m.key);
             const isNow = m.key === today.slice(0, 7);

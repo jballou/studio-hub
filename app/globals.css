@@ -108,7 +108,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
    --dur-slow  entrances: tiles and messages arriving
    People who prefer reduced motion get 0, so every transition and entrance below turns into an instant change. */
 :root {
-  --dur-fast: 150ms; --dur-base: 220ms; --dur-slow: 480ms;
+  --dur-fast: 150ms; --dur-base: 220ms; --dur-slow: 480ms; --dur-shimmer: 1400ms; /* one sweep of the loading placeholder */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);      /* things that change or move: colors, highlights, resizing */
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);   /* things that arrive: messages, tiles, menus */
 }
@@ -248,8 +248,14 @@ body {
 @keyframes wall-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise var(--dur-base) var(--ease-out-soft) both; }
+
+/* Loading placeholder: a soft grey block with a light sweep, shown where content is about to appear. Size it with the usual classes. */
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@layer components {
+  .skeleton { background: linear-gradient(90deg, var(--color-n-150) 35%, var(--color-n-100) 50%, var(--color-n-150) 65%) 100% 0 / 200% 100%; border-radius: var(--radius-tight); animation: shimmer var(--dur-shimmer) linear infinite; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .rise { animation: none; }
+  .rise, .skeleton { animation: none; }
   /* Motion that only decorates a change of state: the state still changes, it just doesn't travel. */
   .seg[data-ready]::before { transition: none; }
   .seg-item, .btn, .card-hover, .tile-hover { transition: none; }
