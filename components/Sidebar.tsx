@@ -69,6 +69,10 @@ export function Sidebar() {
   const drawer = openAt === pathname;
   const setDrawer = useCallback((v: boolean) => setOpenAt(v ? pathname : null), [pathname]);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  // One white highlight that slides to whichever row is current, instead of each row switching its own background.
+  const navRef = useRef<HTMLElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  const [slideReady, setSlideReady] = useState(false);
 
   useEffect(() => {
     const q = window.matchMedia("(max-width: 767px)");
@@ -130,6 +134,39 @@ export function Sidebar() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  useEffect(() => {
+    const nav = navRef.current;
+    const el = pill.current;
+    if (!nav || !el) return;
+    let raf = 0;
+    const place = () => {
+      raf = 0;
+      const on = nav.querySelector<HTMLElement>('[data-nav][aria-current="page"]');
+      const scroller = nav.querySelector<HTMLElement>("[data-nav-scroll]");
+      if (!on) { el.style.opacity = "0"; return; }
+      const r = on.getBoundingClientRect();
+      const n = nav.getBoundingClientRect();
+      // A current row scrolled out of the middle list has nothing to highlight.
+      const clip = scroller && scroller.contains(on) ? scroller.getBoundingClientRect() : null;
+      if (r.width === 0 || (clip && (r.bottom < clip.top + 4 || r.top > clip.bottom - 4))) { el.style.opacity = "0"; return; }
+      el.style.transform = `translate(${r.left - n.left}px, ${r.top - n.top}px)`;
+      el.style.width = `${r.width}px`;
+      el.style.height = `${r.height}px`;
+      el.style.opacity = "1";
+      // Slide from the second placement on, so the first one doesn't animate in from the corner.
+      if (!slideReady) requestAnimationFrame(() => setSlideReady(true));
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(place); };
+    schedule();
+    const ro = new ResizeObserver(schedule);
+    ro.observe(nav);
+    const scroller = nav.querySelector("[data-nav-scroll]");
+    scroller?.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    document.fonts?.ready.then(schedule);
+    return () => { ro.disconnect(); scroller?.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); if (raf) cancelAnimationFrame(raf); };
+  }, [pathname, pref, workOpen, brandOpen, favOpen, me?.role, favs.items.length, slideReady, phone, drawer]);
+
   if (pathname === "/signin" || pathname === "/welcome") return null;
   const inWorkspace = /^\/review\/[^/]+/.test(pathname);
   const collapsed = !phone && (pref ?? (inWorkspace ? "collapsed" : "expanded")) === "collapsed";
@@ -160,12 +197,12 @@ export function Sidebar() {
     : undefined;
 
   const row = (active: boolean) =>
-    `relative flex h-8 items-center gap-2 rounded-tight text-sm font-medium max-md:h-10 ${collapsed ? "justify-center px-2" : "px-4"} ${active ? "bg-white text-ink shadow-sm" : "text-n-800 hover:bg-white/60"}`;
+    `relative flex h-8 items-center gap-2 rounded-tight text-sm font-medium max-md:h-10 ${collapsed ? "justify-center px-2" : "px-4"} ${active ? (slideReady ? "text-ink" : "bg-white text-ink shadow-sm") : "text-n-800 hover:bg-white/60"}`;
 
   const navLink = (i: Item, badge?: number) => {
     const active = i.match(pathname);
     return (
-      <Link key={i.href} href={i.href} data-tour={i.tour} title={i.label} aria-label={badge ? `${i.label}, ${badge} waiting` : i.label} aria-current={active ? "page" : undefined} className={row(active)}>
+      <Link key={i.href} href={i.href} data-nav data-tour={i.tour} title={i.label} aria-label={badge ? `${i.label}, ${badge} waiting` : i.label} aria-current={active ? "page" : undefined} className={row(active)}>
         <Icon name={i.icon} size={16} />
         {!collapsed && <span className="flex-1">{i.label}</span>}
         {!!badge && (collapsed
@@ -196,10 +233,12 @@ export function Sidebar() {
         <button onClick={() => setDrawer(true)} aria-label="Open menu" className="btn btn-secondary btn-icon fixed left-2 top-2 z-30"><Icon name="menu" size={20} /></button>
       )}
       <nav
+        ref={navRef}
         aria-label="Main"
         inert={phone && !drawer}
         className={`sticky top-0 z-40 flex h-screen shrink-0 flex-col px-4 py-2 motion-safe:transition-[width] motion-safe:duration-150 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:w-64 max-md:bg-(--shell) max-md:shadow-xl motion-safe:max-md:transition-transform motion-safe:max-md:duration-200 ${drawer ? "" : "max-md:-translate-x-full"} ${collapsed ? "w-16" : "w-64"}`}
       >
+        <span ref={pill} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 rounded-tight bg-white opacity-0 shadow-sm ${slideReady ? "motion-safe:transition-[transform,width,height,opacity] motion-safe:duration-200 motion-safe:ease-out" : ""}`} />
         <div className={`mb-2 flex ${collapsed ? "flex-col items-center gap-2" : "items-center gap-2"}`}>
           <Link href={me?.role === "requester" ? "/briefs" : "/my-day"} title="Brand Creative Hub" className={`flex min-w-0 flex-1 items-center gap-2 text-sm font-bold text-ink ${collapsed ? "justify-center" : ""}`}>
             <Logo size={32} />
@@ -228,11 +267,11 @@ export function Sidebar() {
         {(collapsed || workOpen) && <div className="flex flex-col">{ITEMS.filter((i) => (!i.forRequesters || !isJira || me?.role === "requester") && (!i.forCreatives || me?.role === "creative") && (!i.notForRequesters || me?.role !== "requester")).map((i) => navLink(i, i.href === "/blocking" ? waiting : undefined))}</div>}
 
         {/* Brand Assets and Favorites folders share one scrolling area so a short window never pushes into the user row */}
-        <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
+        <div data-nav-scroll className="mt-2 min-h-0 flex-1 overflow-y-auto">
         {/* Brand Assets folder */}
         <div>
           {collapsed ? (
-            <Link href="/brand" title="Brand Assets" aria-label="Brand Assets" aria-current={pathname.startsWith("/brand") ? "page" : undefined} className={row(pathname.startsWith("/brand"))}>
+            <Link href="/brand" data-nav title="Brand Assets" aria-label="Brand Assets" aria-current={pathname.startsWith("/brand") ? "page" : undefined} className={row(pathname.startsWith("/brand"))}>
               <Icon name="palette" size={16} />
             </Link>
           ) : (
@@ -247,7 +286,7 @@ export function Sidebar() {
                     const on = pathname === b.href || pathname.startsWith(`${b.href}/`);
                     return (
                       <li key={b.href}>
-                        <Link href={b.href} aria-current={on ? "page" : undefined} className={row(on)}>{b.icon === "goldie"
+                        <Link href={b.href} data-nav aria-current={on ? "page" : undefined} className={row(on)}>{b.icon === "goldie"
                           ? <span aria-hidden className="inline-block h-4 w-4 bg-current" style={{ WebkitMask: "url(/library/logos/surveymonkey/logomark-black.svg) center / contain no-repeat", mask: "url(/library/logos/surveymonkey/logomark-black.svg) center / contain no-repeat" }} />
                           : <Icon name={b.icon} size={16} />}<span className="flex-1">{b.label}</span></Link>
                       </li>
