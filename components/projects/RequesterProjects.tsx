@@ -41,7 +41,7 @@ function Row({ p, today, now, unread, action, copied }: { p: Project; today: str
   const due = dueText(p, today);
   return (
     <li>
-      <Link href={`/projects/${p.jiraKey}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 p-4 hover:bg-n-100 focus-visible:-outline-offset-2 @5xl:grid-cols-[minmax(0,1fr)_9rem_12rem_14rem]">
+      <Link href={`/projects/${p.jiraKey}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 p-4 hover:bg-n-100 focus-visible:-outline-offset-2 @5xl:grid-cols-[minmax(0,1fr)_12rem_12rem_14rem]">
         <div className="min-w-0">
           <p className="truncate font-medium">{p.title}</p>
           <p className="truncate text-xs text-muted">{p.jiraKey} · {p.issueType && p.issueType.level !== 0 ? p.issueType.name : p.type}</p>
@@ -51,7 +51,7 @@ function Row({ p, today, now, unread, action, copied }: { p: Project; today: str
           {action && <Tag tone="warn" icon="alert">Action required</Tag>}
           {copied && <Tag tone="neutral" icon="at" title="You were copied on this project">Copied on</Tag>}
         </div>
-        <p className={`row-start-2 text-sm @5xl:col-start-2 @5xl:row-start-1 ${due.late ? "font-bold text-bad-fg" : "text-muted"}`}>{due.late && <span className="mr-2 inline-block align-[-2px]"><Icon name="alert" size={14} /></span>}{due.text}</p>
+        <p className={`row-start-2 whitespace-nowrap text-sm @5xl:col-start-2 @5xl:row-start-1 ${due.late ? "font-bold text-bad-fg" : "text-muted"}`}>{due.late && <span className="mr-2 inline-block align-[-2px]"><Icon name="alert" size={14} /></span>}{due.text}</p>
         {unread && (
           <div className="relative col-span-2 rounded-tight border border-line bg-n-100 px-4 py-2 text-xs @5xl:col-span-1 @5xl:col-start-4 @5xl:row-start-1">
             <span className="absolute right-2 top-2 h-2 w-2 rounded-round bg-bad-fg" role="img" aria-label="Unread" />
