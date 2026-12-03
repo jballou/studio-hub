@@ -67,12 +67,6 @@ export function DesktopNotifications() {
     await refresh();
   });
   const pref = (k: "blocks" | "review", v: boolean) => run(async () => { setServer(await json("/api/push", "PUT", { [k]: v })); });
-  const test = () => run(async () => {
-    const r = await fetch("/api/push/test", { method: "POST" });
-    const b = await r.json().catch(() => ({}));
-    setNote(b.sent > 0 ? "Sent. It should appear in a moment." : "Nothing was sent. Turn it off and on again for this browser.");
-  });
-
   return (
     <div className="mt-4 border-t border-line pt-4">
       <div className="flex flex-wrap items-center gap-4">
@@ -94,10 +88,9 @@ export function DesktopNotifications() {
             <input type="checkbox" checked={server.prefs.review} disabled={busy} onChange={(e) => pref("review", e.target.checked)} className="h-4 w-4 accent-brand" />
             Review requests, new versions, approvals and change requests
           </label>
-          <button onClick={test} disabled={busy} className="btn btn-md btn-secondary mt-2">Send a test</button>
         </div>
       )}
-      <p role="status" className={`mt-2 min-h-6 text-sm ${note && !note.startsWith("Sent") ? "text-bad-fg" : "text-muted"}`}>{note ?? ""}</p>
+      <p role="status" className={`mt-2 min-h-6 text-sm ${note ? "text-bad-fg" : "text-muted"}`}>{note ?? ""}</p>
     </div>
   );
 }

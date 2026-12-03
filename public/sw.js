@@ -5,6 +5,8 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch { m = { body: e.data ? e.data.text() : "" }; }
+  // Tells any open Hub page what happened, so the admin test button can say whether the banner reached this browser.
+  const tell = async (msg) => { for (const c of await self.clients.matchAll({ includeUncontrolled: true })) c.postMessage(msg); };
   e.waitUntil(self.registration.showNotification(m.title || "Creative Hub", {
     body: m.body || "",
     tag: m.tag || undefined,
@@ -12,7 +14,7 @@ self.addEventListener("push", (e) => {
     icon: "/brand/monkey-192.png",
     badge: "/brand/monkey-192.png",
     data: { url: m.url || "/" },
-  }));
+  }).then(() => tell({ type: "hub-push-shown", tag: m.tag }), (err) => tell({ type: "hub-push-error", tag: m.tag, message: String(err && err.message || err) })));
 });
 
 self.addEventListener("notificationclick", (e) => {
