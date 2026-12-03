@@ -6,21 +6,10 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { notificationsRepo, type Inbox } from "@/lib/data";
 import { relativeTime } from "@/lib/myday/plan";
+import { notificationHref, notificationText } from "@/lib/notifyText";
 import type { AppNotification } from "@/lib/types";
 
 const EMPTY: Inbox = { items: [], unread: 0 };
-
-function message(n: AppNotification): { who: string; what: string } {
-  const many = (n.count ?? 1) > 1;
-  switch (n.kind) {
-    case "review-request": return { who: n.fromName, what: many ? `asked for your feedback on a batch of ${n.count}: “${n.assetName}”` : `asked for your feedback on “${n.assetName}”` };
-    case "new-version": return { who: n.fromName, what: many ? `uploaded new versions in “${n.assetName}” (${n.count})` : `uploaded a new version of “${n.assetName}”` };
-    case "added": return { who: n.fromName, what: `added you to “${n.assetName}”` };
-    case "approved": return { who: n.fromName, what: `approved “${n.assetName}”` };
-    case "jira-comment": return { who: n.fromName, what: many ? `left ${n.count} new comments on “${n.assetName}”` : `commented on “${n.assetName}”` };
-    case "changes": return { who: n.fromName, what: `asked for changes on “${n.assetName}”` };
-  }
-}
 
 /** The sidebar bell: unread review requests and updates, plus a pointer to tickets waiting on you. */
 export function NotificationBell({ waiting, collapsed, ready }: { waiting: number; collapsed: boolean; ready: boolean }) {
@@ -54,7 +43,7 @@ export function NotificationBell({ waiting, collapsed, ready }: { waiting: numbe
     setOpen(false);
     if (!n.readAt) setInbox((cur) => ({ items: cur.items.map((x) => (x.id === n.id ? { ...x, readAt: new Date().toISOString() } : x)), unread: Math.max(0, cur.unread - 1) }));
     void notificationsRepo.markRead([n.id]).catch(() => {});
-    router.push(n.kind === "jira-comment" ? `/projects/${n.projectKey}` : `/review/${n.assetId}`);
+    router.push(notificationHref(n));
   };
 
   return (
@@ -88,7 +77,7 @@ export function NotificationBell({ waiting, collapsed, ready }: { waiting: numbe
           ) : (
             <ul className="max-h-96 overflow-y-auto">
               {inbox.items.map((n) => {
-                const m = message(n);
+                const m = notificationText(n);
                 return (
                   <li key={n.id}>
                     <button onClick={() => go(n)} className={`flex w-full items-start gap-4 border-b border-line px-4 py-4 text-left last:border-b-0 hover:bg-n-150 ${n.readAt ? "" : "bg-brand-soft/40"}`}>

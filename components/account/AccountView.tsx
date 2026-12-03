@@ -8,6 +8,7 @@ import { googleRepo, isJira, type GoogleStatus } from "@/lib/data";
 import { useMe } from "@/hooks/useMe";
 import { setSounds, soundsOn } from "@/lib/sfx";
 import { setPreview } from "@/lib/data/preview";
+import { DesktopNotifications } from "@/components/account/DesktopNotifications";
 import { DepartmentField } from "@/components/account/DepartmentField";
 import { PageTitle } from "@/components/PageTitle";
 import { removeAvatar, uploadAvatar, useAvatarUrl } from "@/lib/avatars";
@@ -85,6 +86,7 @@ export function AccountView() {
             <input type="checkbox" checked={sound} onChange={(e) => { setSound(e.target.checked); setSounds(e.target.checked); }} className="h-4 w-4 accent-brand" />
             Play sound effects
           </label>
+          <DesktopNotifications />
         </Section>
 
         <Section icon="link" title="Connected accounts">

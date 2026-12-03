@@ -148,6 +148,8 @@ export type Block = {
   reason: string;
   since: string;
   setBy: string;
+  /** Account id of whoever set it, so they can be told when it is cleared. */
+  setById?: string;
   status: "active" | "resolved";
   resolvedAt?: string;
   resolvedBy?: string;
@@ -306,7 +308,7 @@ export type PersonalTask = {
 /** Something that happened that a person should know about. Shown in the bell. */
 export type AppNotification = {
   id: string;
-  kind: "review-request" | "new-version" | "added" | "approved" | "changes" | "jira-comment";
+  kind: "review-request" | "new-version" | "added" | "approved" | "changes" | "jira-comment" | "blocked" | "unblocked";
   /** same key again (e.g. more items of one batch) updates this one instead of adding another */
   key: string;
   /** empty for a Jira comment, which opens the project instead */
@@ -315,6 +317,8 @@ export type AppNotification = {
   assetName: string;
   projectKey: string;
   fromName: string;
+  /** a block's reason, shown in the desktop notification */
+  detail?: string;
   /** more than one design in a batch */
   count?: number;
   createdAt: string;

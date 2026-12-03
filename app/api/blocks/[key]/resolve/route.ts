@@ -3,6 +3,7 @@ import { invalidateUser } from "@/lib/jira/cache";
 import { transitionToStatus } from "@/lib/jira/client";
 import { jiraSyncFailure } from "@/lib/jira/sync";
 import { errorResponse, jiraSession } from "@/lib/jira/session";
+import { notify } from "@/lib/store/notifications";
 import { AdminError } from "@/lib/store/users";
 import type { JiraSync } from "@/lib/types";
 
@@ -37,6 +38,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/blocks/[key]/re
     } catch (e) {
       jira = await jiraSyncFailure(e, s.auth);
     }
+    // The person who set the block hears it is cleared, unless they cleared it themselves.
+    if (block?.setById && block.setById !== s.accountId) await notify([block.setById], { kind: "unblocked", key: `unblocked:${key}`, assetId: "", assetName: key, projectKey: key, fromName: s.name || s.email, detail: block.note });
     invalidateUser(s.accountId);
     return Response.json({ block, jira });
   } catch (e) {

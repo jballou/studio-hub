@@ -4,6 +4,7 @@ import { LIST_FIELDS, searchIssues, transitionInfo, transitionToStatus, type Tra
 import { jiraSyncFailure } from "@/lib/jira/sync";
 import { toProject } from "@/lib/jira/map";
 import { errorResponse, jiraSession } from "@/lib/jira/session";
+import { notify } from "@/lib/store/notifications";
 import { AdminError } from "@/lib/store/users";
 import type { JiraSync } from "@/lib/types";
 
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
       info = await transitionInfo(s.auth, key);
       if (info.current.toLowerCase() !== "blocked") previousStatus = info.current;
     } catch { /* the block is still recorded; Jira is told below */ }
-    const block = await createBlock(s.email, { key, blockedBy: body.blockedBy, reason: String(body.reason ?? ""), previousStatus });
+    const block = await createBlock(s.email, { key, blockedBy: body.blockedBy, reason: String(body.reason ?? ""), previousStatus, setById: s.accountId });
     // The block lives here either way; this only reports whether Jira's status followed.
     let jira: JiraSync;
     try {
@@ -58,6 +59,8 @@ export async function POST(req: Request) {
     } catch (e) {
       jira = await jiraSyncFailure(e, s.auth);
     }
+    // Tell the person it's waiting on, in the bell and on their desktop. Nothing for blocking yourself.
+    if (block.blockedBy.id !== s.accountId) await notify([block.blockedBy.id], { kind: "blocked", key: `blocked:${key}`, assetId: "", assetName: key, projectKey: key, fromName: s.name || s.email, detail: block.reason });
     invalidateUser(s.accountId);
     return Response.json({ block, jira }, { status: 201 });
   } catch (e) {

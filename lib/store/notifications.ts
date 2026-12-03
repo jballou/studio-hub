@@ -1,6 +1,7 @@
 // In-app notifications, one small document per person so a busy day for one person never blocks another.
 import type { AppNotification } from "@/lib/types";
 import { readDoc, updateDoc } from "./doc";
+import { pushForNotification, sendPush } from "./push";
 
 type Doc = { items: AppNotification[]; /** newest Jira comment time already turned into notifications */ commentsSeenAt?: string; /** last time a check started, so polls from several tabs run one check */ commentsCheckedAt?: number };
 const empty = (): Doc => ({ items: [] });
@@ -29,6 +30,8 @@ export async function notify(recipientIds: string[], n: NewNotification): Promis
       return { data: d, result: undefined };
     }).catch(() => undefined), // a missed notification must never fail the action that caused it
   ));
+  // Comments are found by the bell's own poll while the person is already looking, so they don't also pop up on the desktop.
+  if (n.kind !== "jira-comment" && ids.length) { const { msg, category } = pushForNotification(n); await sendPush(ids, msg, category); }
 }
 
 export async function listNotifications(accountId: string, limit = 30): Promise<{ items: AppNotification[]; unread: number }> {
