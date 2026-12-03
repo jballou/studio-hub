@@ -6,6 +6,7 @@ import { Tag } from "@/components/ui/Tag";
 import { Avatar } from "@/components/review/Avatar";
 import { googleRepo, isJira, type GoogleStatus } from "@/lib/data";
 import { useMe } from "@/hooks/useMe";
+import { TEST_MESSAGES, useTestNotification } from "@/hooks/useTestNotification";
 import { setSounds, soundsOn } from "@/lib/sfx";
 import { setPreview } from "@/lib/data/preview";
 import { DesktopNotifications } from "@/components/account/DesktopNotifications";
@@ -27,6 +28,7 @@ function Section({ id, icon, title, children }: { id?: string; icon: IconName; t
 /** Your own account: who you are, what pings you, and which outside tools are connected. */
 export function AccountView() {
   const me = useMe();
+  const test = useTestNotification();
   const [google, setGoogle] = useState<GoogleStatus | null>(null);
   const [sound, setSound] = useState(true);
   const mine = useAvatarUrl(me?.id);
@@ -110,7 +112,11 @@ export function AccountView() {
         {me?.isAdmin && (
           <Section icon="eye" title="Admin tools">
             <p className="text-sm text-muted">See the Hub the way a requester does: only their menu, their Projects page and made-up projects. Nothing real is shown or changed, and you can leave at any time from the bar at the bottom of the page.</p>
-            <button onClick={() => setPreview(true)} className="btn btn-md btn-secondary mt-4"><Icon name="eye" size={16} /> View as a requester</button>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button onClick={() => setPreview(true)} className="btn btn-md btn-secondary"><Icon name="eye" size={16} /> View as a requester</button>
+              <button onClick={test.run} disabled={test.state === "busy"} className="btn btn-md btn-secondary"><Icon name="bell" size={16} /> {test.state === "busy" ? "Sending…" : "Send a test notification"}</button>
+            </div>
+            <p role="status" className={`mt-2 min-h-6 text-sm ${test.state === "shown" ? "text-muted" : "text-bad-fg"}`}>{TEST_MESSAGES[test.state]}</p>
           </Section>
         )}
       </div>
