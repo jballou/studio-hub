@@ -1,4 +1,5 @@
 import type { Project, ProjectType } from "@/lib/types";
+import { wasCancelled } from "@/lib/myday/plan";
 
 // SLA health: how much finished work came in within the turnaround the team agreed for that kind of request.
 // It is a measure of how the process is doing, not of any one person: a ticket that ran long is a data point about the request
@@ -65,8 +66,9 @@ export function slaHealth(closed: Project[], targets: SlaTargets, blocked: Recor
     const byType = [...by].map(([type, e]) => ({ type, n: e.n, within: e.within, avgDays: Math.round((e.days / e.n) * 10) / 10, target: targetFor(targets, type) })).sort((a, b) => b.n - a.n);
     return { n, within, score: n ? Math.round((within / n) * 100) : null, pausedDays: Math.round(pausedDays), pausedTickets, byType };
   };
-  const now = grade(closed.filter((p) => inWindow(p, 0, windowDays)));
-  const before = grade(closed.filter((p) => inWindow(p, windowDays, windowDays * 2)));
+  const real = closed.filter((p) => !wasCancelled(p));
+  const now = grade(real.filter((p) => inWindow(p, 0, windowDays)));
+  const before = grade(real.filter((p) => inWindow(p, windowDays, windowDays * 2)));
   const trend = now.score !== null && before.score !== null && now.n >= 3 && before.n >= 3 ? now.score - before.score : null;
   return { ...now, trend };
 }

@@ -206,7 +206,10 @@ export function ganttBars(projects: Project[], windowStart: string, days: number
   return { bars: bars.sort((a, b) => a.project.deadline.localeCompare(b.project.deadline) || a.title.localeCompare(b.title)), undated };
 }
 
-export type Completion = { done: number; onTrack: number; atRisk: number; overdue: number; todo: number; total: number; healthy: number; committed: number; pct: number };
+/** Closed without being finished: cancelled, won't do, declined or a duplicate. Jira files these under Done, but they aren't delivered work. */
+export const wasCancelled = (p: Pick<Project, "statusName" | "resolution">): boolean => /cancel|won.?t do|wont do|declin|reject|duplicate/i.test(`${p.statusName ?? ""} ${p.resolution ?? ""}`);
+
+export type Completion = { done: number; cancelled: number; onTrack: number; atRisk: number; overdue: number; todo: number; total: number; healthy: number; committed: number; pct: number };
 
 /**
  * Where all the work stands, across my tickets (open, plus recently closed) and my tasks.
@@ -215,9 +218,9 @@ export type Completion = { done: number; onTrack: number; atRisk: number; overdu
  * 100% means everything that has begun is healthy, not that nothing is going on.
  */
 export function completion(projects: Project[], tasks: PersonalTask[], today?: string): Completion {
-  let done = 0, onTrack = 0, atRisk = 0, overdue = 0, todo = 0;
+  let done = 0, cancelled = 0, onTrack = 0, atRisk = 0, overdue = 0, todo = 0;
   for (const p of projects) {
-    if (p.group === "closed") { done++; continue; }
+    if (p.group === "closed") { if (wasCancelled(p)) cancelled++; else done++; continue; }
     if (today && p.deadline && p.deadline < today) { overdue++; continue; }
     const k = statusOf(p);
     if (k === "risk") atRisk++;
@@ -230,7 +233,7 @@ export function completion(projects: Project[], tasks: PersonalTask[], today?: s
   }
   const healthy = done + onTrack;
   const committed = healthy + atRisk + overdue;
-  return { done, onTrack, atRisk, overdue, todo, total: committed + todo, healthy, committed, pct: committed ? Math.round((healthy / committed) * 100) : 0 };
+  return { done, cancelled, onTrack, atRisk, overdue, todo, total: committed + todo, healthy, committed, pct: committed ? Math.round((healthy / committed) * 100) : 0 };
 }
 
 export function relativeTime(at: string, now = Date.now()): string {

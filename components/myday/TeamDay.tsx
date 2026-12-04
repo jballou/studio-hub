@@ -169,16 +169,16 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
           </div>
 
           <div className="min-w-0">
-            <Card title="Capacity health" hint="A healthy mix: finished, on track, and room for what's next">
+            <Card title="Capacity health" hint="Last 90 days: finished, on track, and room for what's next">
               <Gauge
                 pct={comp.pct}
                 caption={`${comp.healthy} of ${comp.committed} on track or done`}
                 parts={[
-                  { key: "done", label: "Completed", color: "var(--color-data-done)", count: comp.done },
-                  { key: "ontrack", label: "On track", color: "var(--color-data-ontrack)", count: comp.onTrack },
-                  { key: "risk", label: "At risk or blocked", color: "var(--color-data-risk)", count: comp.atRisk },
-                  { key: "overdue", label: "Overdue", color: "var(--color-data-overdue)", count: comp.overdue },
-                  { key: "todo", label: "To do", color: "var(--color-data-todo)", count: comp.todo },
+                  { key: "done", label: "Completed", color: "var(--color-data-done)", count: comp.done, note: comp.cancelled ? `${comp.cancelled} cancelled, not counted` : undefined, icon: "circleCheck" },
+                  { key: "ontrack", label: "On track", color: "var(--color-data-ontrack)", count: comp.onTrack, icon: "loader" },
+                  { key: "risk", label: "At risk or blocked", color: "var(--color-data-risk)", count: comp.atRisk, icon: "shieldAlert" },
+                  { key: "overdue", label: "Overdue", color: "var(--color-data-overdue)", count: comp.overdue, icon: "alarmClock" },
+                  { key: "todo", label: "To do", color: "var(--color-data-todo)", count: comp.todo, icon: "clipboardCheck" },
                 ]}
               />
               <div className="mt-4 border-t border-line pt-4">

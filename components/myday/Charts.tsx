@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import type { GanttBar, Timeline } from "@/lib/myday/plan";
 
-type Part = { key: string; label: string; color: string; count: number };
+type Part = { key: string; label: string; color: string; count: number; icon?: IconName; note?: string };
 
 const CX = 100, CY = 100, RO = 92, RI = 62, INSET = 3, GAP_DEG = 3;
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -40,11 +41,15 @@ export function Gauge({ parts, pct, caption }: { parts: Part[]; pct: number; cap
         <text x={CX} y={CY - 6} textAnchor="middle" className="fill-ink text-4xl font-bold tabular-nums">{pct}<tspan className="fill-muted text-xl font-bold">%</tspan></text>
       </svg>
       <p className="mt-2 text-center text-sm text-muted">{caption}</p>
-      <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs">
+      <ul className="mt-4 flex flex-wrap justify-center gap-4">
         {parts.map((s) => (
-          <li key={s.key} className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-tight" style={{ background: s.color }} aria-hidden />
-            {s.label} <b className="tabular-nums">{s.count}</b>
+          <li key={s.key} className="group relative">
+            <span tabIndex={0} role="img" aria-label={`${s.label}: ${s.count}${s.note ? `, ${s.note}` : ""}`} className="flex h-8 w-8 items-center justify-center rounded-round text-ink outline-offset-2" style={{ background: s.color }}>
+              <Icon name={s.icon ?? "circleCheck"} size={16} />
+            </span>
+            <span role="tooltip" className="t-fade pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-tight bg-ink px-2 py-2 text-xs text-n-50 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+              {s.label} <b className="tabular-nums">{s.count}</b>{s.note && <span className="text-n-200"> · {s.note}</span>}
+            </span>
           </li>
         ))}
       </ul>
