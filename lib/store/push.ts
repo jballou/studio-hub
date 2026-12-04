@@ -44,7 +44,7 @@ export async function setPrefs(accountId: string, p: Partial<PushPrefs>): Promis
   });
 }
 
-export type PushMessage = { title: string; body: string; url: string; tag: string };
+export type PushMessage = { title: string; body: string; url: string; tag: string; /** the picture beside the banner; the Hub icon when left out */ icon?: string };
 
 /** Sends to every browser each person has turned on. Never throws: a missed desktop banner must not fail the action behind it. Dead subscriptions are removed. */
 export async function sendPush(accountIds: string[], msg: PushMessage, category: keyof PushPrefs | null): Promise<number> {
@@ -70,5 +70,5 @@ export function pushForNotification(n: Omit<AppNotification, "id" | "createdAt" 
   const t = notificationText(n);
   const body = `${t.who} ${t.what}${n.detail ? `. ${n.detail}` : ""}`;
   const title = n.kind === "blocked" ? "Waiting on you" : n.kind === "unblocked" ? "Block cleared" : n.kind === "jira-comment" ? "New comment" : "Creative Hub";
-  return { msg: { title, body, url: notificationHref(n), tag: n.key }, category: n.kind === "blocked" || n.kind === "unblocked" ? "blocks" : "review" };
+  return { msg: { title, body, url: notificationHref(n), tag: n.key, icon: `/brand/notify/${n.kind}.png` }, category: n.kind === "blocked" || n.kind === "unblocked" ? "blocks" : "review" };
 }
