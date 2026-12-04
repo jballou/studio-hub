@@ -19,12 +19,13 @@ export const targetFor = (targets: SlaTargets, type: ProjectType): number => tar
 
 const dayNum = (iso: string) => Math.floor(Date.parse(`${iso.slice(0, 10)}T12:00:00Z`) / 86_400_000);
 
-/** Days from when work started (its start date, else when it was submitted) to when it finished, minus days spent blocked. */
-export function turnaroundDays(p: Pick<Project, "startDate" | "submittedAt" | "resolvedAt">, blockedDays = 0): number | null {
-  if (!p.resolvedAt) return null;
+/** Days from when work started (its start date, else when it was submitted) to when it finished (the day it was really delivered if known, else when the ticket was closed), minus days spent blocked. */
+export function turnaroundDays(p: Pick<Project, "startDate" | "submittedAt" | "resolvedAt">, blockedDays = 0, finishedOn?: string): number | null {
+  const end = finishedOn ?? p.resolvedAt;
+  if (!end) return null;
   const from = p.startDate || p.submittedAt;
   if (!from) return null;
-  return Math.max(0, dayNum(p.resolvedAt) - dayNum(from) - blockedDays);
+  return Math.max(0, dayNum(end) - dayNum(from) - blockedDays);
 }
 
 export type SlaByType = { type: ProjectType; n: number; within: number; avgDays: number; target: number };
@@ -45,7 +46,7 @@ export type SlaHealth = {
  * Health over the last `windowDays` days (by finish date), with a trend against the `windowDays` before that.
  * `blocked` maps a ticket key to the days it spent blocked; those days don't count against the target.
  */
-export function slaHealth(closed: Project[], targets: SlaTargets, blocked: Record<string, number>, today: string, windowDays = 90): SlaHealth {
+export function slaHealth(closed: Project[], targets: SlaTargets, blocked: Record<string, number>, today: string, windowDays = 90, finish: Record<string, string> = {}): SlaHealth {
   const t = dayNum(today);
   const inWindow = (p: Project, from: number, to: number) => { if (!p.resolvedAt) return false; const d = dayNum(p.resolvedAt); return d > t - to && d <= t - from; };
   const grade = (list: Project[]) => {
@@ -53,7 +54,7 @@ export function slaHealth(closed: Project[], targets: SlaTargets, blocked: Recor
     const by = new Map<ProjectType, { n: number; within: number; days: number }>();
     for (const p of list) {
       const b = blocked[p.jiraKey] ?? 0;
-      const days = turnaroundDays(p, b);
+      const days = turnaroundDays(p, b, finish[p.jiraKey]);
       if (days === null) continue;
       const ok = days <= targetFor(targets, p.type);
       if (ok) within++;

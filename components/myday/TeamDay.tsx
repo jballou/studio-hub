@@ -102,7 +102,7 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
               <Tile label="Due today" n={tiles.due} note="Tickets" />
               <Tile label="In progress" n={tiles.progress} note="Being worked on" />
               <Tile label="Blocked" n={tiles.blocked} note="Waiting on someone" tone={tiles.blocked ? "bad" : undefined} />
-              <Tile label="Overdue" n={tiles.overdue} note="Missed deadline" tone={tiles.overdue ? "bad" : undefined} />
+              <Tile label="Overdue" n={tiles.overdue} note="Missed deadline" tone={tiles.overdue ? "warn" : undefined} />
               <Tile label="Completed" n={tiles.done} note="Last 14 days" />
             </div>
 
@@ -157,7 +157,7 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
                       <li key={f.id} className="flex flex-wrap items-center gap-2 rounded-tight border border-line px-4 py-2">
                         <IssueIcon level={f.project.issueType?.level ?? 0} typeName={f.project.issueType?.name} size={18} />
                         <Link href={`/projects/${f.key}`} className="tap font-bold hover:underline">{f.title}</Link>
-                        <Tag tone={f.reason.startsWith("Overdue") ? "bad" : f.reason.includes("Blocked") ? "warn" : "info"}>{f.reason}</Tag>
+                        <Tag tone={f.reason.startsWith("Overdue") ? "warn" : f.reason.includes("Blocked") ? "gold" : "info"}>{f.reason}</Tag>
                         {everyone && f.project.assigneeName && <span className="text-xs text-muted">{f.project.assigneeName}</span>}
                         <span className="ml-auto"><StatusTag project={f.project} /></span>
                       </li>

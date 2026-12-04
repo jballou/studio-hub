@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Callout, StatusTag } from "@/components/ui/Tag";
 import { blocksRepo, projectsRepo } from "@/lib/data";
+import { slaRepo } from "@/lib/data/sla";
 import { celebrate, isDeliveredStatus } from "@/lib/celebrate";
 import type { TargetStatus } from "@/lib/data/blocks";
 import type { Project } from "@/lib/types";
@@ -17,6 +18,9 @@ export function StatusMenu({ project, canChange, onChanged }: { project: Project
   const [options, setOptions] = useState<TargetStatus[] | null>(null);
   const [pending, setPending] = useState<TargetStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const [finished, setFinished] = useState("");
+  const [hint, setHint] = useState<string | null>(null);
+  const today = new Date().toLocaleDateString("en-CA");
   const [error, setError] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const blocked = project.flag === "blocked";
@@ -29,6 +33,16 @@ export function StatusMenu({ project, canChange, onChanged }: { project: Project
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
   }, [open]);
+
+  // Closing a ticket asks when the work was really finished, suggesting the last real activity found on it.
+  useEffect(() => {
+    if (!pending) return;
+    let live = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the date each time the confirm step opens
+    setFinished(new Date().toLocaleDateString("en-CA")); setHint(null);
+    slaRepo.suggestFinish(project.jiraKey).then((r) => { if (live && r.suggested) { setFinished(r.suggested); setHint(r.suggested); } });
+    return () => { live = false; };
+  }, [pending, project.jiraKey]);
 
   if (!canChange) return <StatusTag project={project} />;
 
@@ -45,6 +59,7 @@ export function StatusMenu({ project, canChange, onChanged }: { project: Project
     setError(null);
     try {
       await projectsRepo.moveTo(project.jiraKey, s.name);
+      if (s.category === "done" && finished && finished < today) { try { await slaRepo.setDelivered(project.jiraKey, finished); } catch { /* the close went through; the date can be set on the ticket */ } }
       if (isDeliveredStatus(s.name)) celebrate();
       setPending(null);
       setOpen(false);
@@ -87,7 +102,11 @@ export function StatusMenu({ project, canChange, onChanged }: { project: Project
           ) : pending ? (
             <div className="p-4">
               <p className="text-sm font-medium">Move to {pending.name}?</p>
-              <p className="mb-4 mt-2 text-xs text-muted">This closes the ticket in Jira.</p>
+              <p className="mt-2 text-xs text-muted">This closes the ticket in Jira.</p>
+              <label className="mb-4 mt-4 block text-xs font-bold">When did you finish?
+                <input type="date" max={today} value={finished} onChange={(e) => setFinished(e.target.value)} className="mt-2 block w-full rounded-tight border border-control bg-white px-2 py-2 text-sm font-normal" />
+                <span className="mt-2 block font-normal text-muted">{hint && hint < today ? `Last activity on this ticket was ${hint}. Change it if the work was done another day.` : "Turnaround is measured to this day, not to when the ticket is closed."}</span>
+              </label>
               <div className="flex gap-2">
                 <button autoFocus disabled={busy} onClick={() => apply(pending)} className="btn btn-md btn-primary">{busy ? "Moving…" : `Move to ${pending.name}`}</button>
                 <button onClick={() => setPending(null)} className="btn btn-md btn-secondary">Back</button>

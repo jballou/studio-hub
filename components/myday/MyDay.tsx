@@ -210,7 +210,7 @@ export function MyDay({ headerExtra }: { /** shown beside the Add new task butto
             <Tile label="Due today" n={dueToday} onClick={() => setTileOpen("due")} note={bigSlot ? `Longest open stretch ${hm(minutes(bigSlot.end - bigSlot.start))}` : "No open stretch left"} />
             <Tile label="In progress" n={tiles.progress.count} onClick={() => setTileOpen("progress")} note="Being worked on" />
             <Tile label="Blocked" n={tiles.blocked.count} onClick={() => setTileOpen("blocked")} note="Waiting on someone" tone={tiles.blocked.count ? "bad" : undefined} />
-            <Tile label="Overdue" n={overdue} onClick={() => setTileOpen("overdue")} note="Missed deadline" tone={overdue ? "bad" : undefined} />
+            <Tile label="Overdue" n={overdue} onClick={() => setTileOpen("overdue")} note="Missed deadline" tone={overdue ? "warn" : undefined} />
             <Tile label="Completed" n={tiles.done.count} onClick={() => setTileOpen("done")} note="Last 14 days" />
           </div>
 
@@ -408,7 +408,7 @@ export function Card({ title, hint, action, className = "", children }: { title:
   );
 }
 
-export function Tile({ label, n, note, tone, onClick }: { label: string; n: number; note: string; tone?: "bad"; onClick?: () => void }) {
+export function Tile({ label, n, note, tone, onClick }: { label: string; n: number; note: string; tone?: "bad" | "warn"; onClick?: () => void }) {
   const Wrap = onClick ? "button" : "div";
   return (
     <Wrap
@@ -417,8 +417,8 @@ export function Tile({ label, n, note, tone, onClick }: { label: string; n: numb
     >
       <div className="text-sm font-bold">{label}</div>
       <div className="mt-2 flex items-center gap-2">
-        <span className={`text-3xl font-bold tabular-nums ${tone === "bad" ? "text-bad-fg" : ""}`}>{n}</span>
-        {tone === "bad" && n > 0 && <Tag tone="bad" icon="alert">Attention</Tag>}
+        <span className={`text-3xl font-bold tabular-nums ${tone === "bad" ? "text-bad-fg" : tone === "warn" ? "text-warn-fg" : ""}`}>{n}</span>
+        {tone && n > 0 && <Tag tone={tone} icon="alert">Attention</Tag>}
       </div>
       <div className="mt-2 text-xs text-muted">{note}</div>
       {onClick && <div className="mt-2 flex items-center gap-2 text-xs font-medium text-brand">See the list <Icon name="chevronRight" size={12} /></div>}
@@ -573,7 +573,7 @@ function FocusRow({ f, today, slot, planned, onDone, canPlan, onPlanned }: { f: 
             ? <Link href={`/projects/${f.key}`} className="tap font-bold hover:underline">{f.title}</Link>
             : <span className="font-bold">{f.title}</span>}
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Tag tone={hot ? "bad" : f.reason.includes("Blocked") ? "warn" : "info"}>{f.reason}</Tag>
+            <Tag tone={hot ? "warn" : f.reason.includes("Blocked") ? "gold" : "info"}>{f.reason}</Tag>
             {f.kind === "ticket" && needsStartDate(f.project) && <NoStartTag />}
             {f.kind === "ticket" ? <span className="text-xs text-muted">{f.key} · {f.project.statusName ?? f.project.stage}{f.project.statusName ? "" : ` (${stageIdx}/${STAGES_ORDER.length})`}</span> : <Tag tone="progress">Task</Tag>}
           </div>

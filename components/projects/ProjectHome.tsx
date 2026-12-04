@@ -6,6 +6,7 @@ import { Avatar } from "@/components/review/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
 import { Adf } from "@/components/ui/Adf";
+import { DeliveredOn } from "./DeliveredOn";
 import { StatusMenu } from "./StatusMenu";
 import { IssueIcon } from "@/components/ui/IssueIcon";
 import { IssueLink, openBlockers, RelationsCard } from "./RelationsCard";
@@ -179,6 +180,7 @@ export function ProjectHome({ jiraKey }: { jiraKey: string }) {
           )}
         </div>
       </div>
+      {canManage && project.group === "closed" && <DeliveredOn project={project} />}
 
       <div role="tablist" aria-label="Project sections" className="mb-6 flex gap-6 border-b border-line">
         {([["overview", "Overview", null], ["designs", "Designs", assets.length], ["calendar", "Calendar", calLoaded ? items.length : 0]] as const).map(([id, label, n]) => (

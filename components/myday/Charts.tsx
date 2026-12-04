@@ -72,7 +72,7 @@ export function Gauge({ parts, pct, caption }: { parts: Part[]; pct: number; cap
   );
 }
 
-const BAR = { ok: "var(--color-data-ontrack)", watch: "var(--color-data-risk)", late: "var(--color-data-overdue)", none: "var(--color-data-todo)" } as const;
+const BAR = { ok: "var(--color-data-ontrack)", watch: "var(--color-data-ontrack)", late: "var(--color-data-overdue)", none: "var(--color-data-todo)" } as const;
 const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 /** Time used between submission and deadline. Fills red once the deadline has passed. */
@@ -87,7 +87,7 @@ export function TimelineMeter({ t, label }: { t: Timeline; label: string }) {
       </div>
       <div className="mt-2 flex justify-between gap-2 text-xs text-muted">
         <span>{day(t.from)}</span>
-        <span className={t.state === "late" ? "font-bold text-bad-fg" : t.state === "watch" ? "font-bold text-warn-fg" : ""}>{words} · due {day(t.to)}</span>
+        <span className={t.state === "late" ? "font-bold text-warn-fg" : t.state === "watch" ? "font-bold text-brand" : ""}>{words} · due {day(t.to)}</span>
       </div>
     </div>
   );
