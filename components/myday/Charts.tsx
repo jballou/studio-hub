@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { GanttBar, Timeline } from "@/lib/myday/plan";
 
@@ -21,25 +22,39 @@ function arc(from: number, to: number): string {
   return `M ${pt(ro, a0)} A ${ro} ${ro} 0 ${large} 1 ${pt(ro, a1)} L ${pt(ri, b1)} A ${ri} ${ri} 0 ${large} 0 ${pt(ri, b0)} Z`;
 }
 
+/** Smallest sweep a segment gets, so one ticket in thirty is still a visible slice and not a gap. */
+const MIN_SWEEP = 14;
+
 /** Half-circle gauge: share of started work that is finished or on track, with every part in the legend so color is never the only cue. */
 export function Gauge({ parts, pct, caption }: { parts: Part[]; pct: number; caption: string }) {
+  const [tip, setTip] = useState<{ part: Part; x: number; y: number } | null>(null);
   const shown = parts.filter((s) => s.count > 0);
   const total = shown.reduce((n, s) => n + s.count, 0);
   const free = 180 - GAP_DEG * Math.max(shown.length - 1, 0);
+  // Proportional sweeps, with small parts lifted to the minimum and the rest shrunk to pay for it.
+  const raw = shown.map((s) => (s.count / total) * free);
+  const small = raw.filter((w) => w < MIN_SWEEP).length;
+  const bigSum = raw.filter((w) => w >= MIN_SWEEP).reduce((n, w) => n + w, 0);
+  const scale = bigSum ? (free - small * MIN_SWEEP) / bigSum : 1;
+  const sweeps = raw.map((w) => (w < MIN_SWEEP ? MIN_SWEEP : w * scale));
   return (
     <div>
-      <svg viewBox="0 0 200 112" role="img" aria-label={`${pct}% healthy. ${parts.map((s) => `${s.label}: ${s.count}`).join(". ")}`} className="mx-auto block w-full max-w-[18rem] overflow-visible">
-        {total === 0 && <path d={arc(0, 180)} fill="var(--color-n-150)" stroke="var(--color-n-150)" strokeWidth={INSET * 2} strokeLinejoin="round" />}
-        {shown.map((s, i) => {
-          const before = shown.slice(0, i).reduce((n, x) => n + (x.count / total) * free + GAP_DEG, 0);
-          return (
-            <path key={s.key} d={arc(before, before + (s.count / total) * free)} fill={s.color} stroke={s.color} strokeWidth={INSET * 2} strokeLinejoin="round" className="t-fade hover:opacity-80">
-              <title>{`${s.label}: ${s.count}`}</title>
-            </path>
-          );
-        })}
-        <text x={CX} y={CY - 6} textAnchor="middle" className="fill-ink text-4xl font-bold tabular-nums">{pct}<tspan className="fill-muted text-xl font-bold">%</tspan></text>
-      </svg>
+      <div className="relative mx-auto w-full max-w-[18rem]" onMouseLeave={() => setTip(null)}>
+        <svg viewBox="0 0 200 112" role="img" aria-label={`${pct}% healthy. ${parts.map((s) => `${s.label}: ${s.count}`).join(". ")}`} className="block w-full overflow-visible">
+          {total === 0 && <path d={arc(0, 180)} fill="var(--color-n-150)" stroke="var(--color-n-150)" strokeWidth={INSET * 2} strokeLinejoin="round" />}
+          {shown.map((s, i) => {
+            const before = sweeps.slice(0, i).reduce((n, w) => n + w + GAP_DEG, 0);
+            const at = (e: React.MouseEvent<SVGPathElement>) => { const r = e.currentTarget.ownerSVGElement!.parentElement!.getBoundingClientRect(); setTip({ part: s, x: e.clientX - r.left, y: e.clientY - r.top }); };
+            return <path key={s.key} d={arc(before, before + sweeps[i])} fill={s.color} stroke={s.color} strokeWidth={INSET * 2} strokeLinejoin="round" className="t-fade hover:opacity-80" onMouseEnter={at} onMouseMove={at} />;
+          })}
+          <text x={CX} y={CY - 6} textAnchor="middle" className="fill-ink text-4xl font-bold tabular-nums">{pct}<tspan className="fill-muted text-xl font-bold">%</tspan></text>
+        </svg>
+        {tip && (
+          <span role="tooltip" className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-tight bg-ink px-2 py-2 text-xs text-n-50" style={{ left: tip.x, top: tip.y - 8 }}>
+            {tip.part.label} <b className="tabular-nums">{tip.part.count}</b>{tip.part.note && <span className="text-n-200"> · {tip.part.note}</span>}
+          </span>
+        )}
+      </div>
       <p className="mt-2 text-center text-sm text-muted">{caption}</p>
       <ul className="mt-4 flex flex-wrap justify-center gap-4">
         {parts.map((s) => (
