@@ -5,7 +5,7 @@ import { sendPush } from "@/lib/store/push";
 export async function POST(req: Request) {
   try {
     const s = await jiraSession(req);
-    const sent = await sendPush([s.accountId], { title: "Creative Hub", body: "Desktop notifications are on. This is how they'll look.", url: "/account#notifications", tag: "test" }, null);
+    const sent = await sendPush([s.accountId], { title: "Creative Hub", body: "Desktop notifications are on. This is how they'll look.", url: "/account#notifications", tag: `test-${Date.now()}` }, null);
     return Response.json({ sent });
   } catch (e) { return errorResponse(e); }
 }
