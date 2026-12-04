@@ -53,6 +53,8 @@
   /* Data colors for charts, bars and calendar types. Lighter in dark mode so they keep their contrast. */
   --color-data-ok: #08794a; --color-data-watch: #a95c18; --color-data-late: #8a3734; --color-data-none: #908d89;
   --color-data-progress: #348289; --color-data-social: #5568bf; --color-data-product: #a18102; --color-data-other: #686764; --color-data-task: #464543;
+  /* Capacity gauge: Green 200, Green 500, Yellow 500, Orange 400, Teal 400. */
+  --color-data-done: #b0e8c3; --color-data-ontrack: #089b5e; --color-data-risk: #cea40d; --color-data-overdue: #e5944d; --color-data-todo: #87d0d7;
 
   --font-sans: "National 2", system-ui, sans-serif;
 

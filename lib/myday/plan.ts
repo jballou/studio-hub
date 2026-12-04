@@ -206,22 +206,31 @@ export function ganttBars(projects: Project[], windowStart: string, days: number
   return { bars: bars.sort((a, b) => a.project.deadline.localeCompare(b.project.deadline) || a.title.localeCompare(b.title)), undated };
 }
 
-export type Completion = { done: number; progress: number; todo: number; total: number; pct: number };
+export type Completion = { done: number; onTrack: number; atRisk: number; overdue: number; todo: number; total: number; healthy: number; committed: number; pct: number };
 
-/** Finished vs moving vs waiting, across my tickets (open, plus recently closed) and my tasks. */
+/**
+ * Where all the work stands, across my tickets (open, plus recently closed) and my tasks.
+ * Overdue wins over at-risk (a late ticket is late whatever its flag). Not started work is counted but can't be late,
+ * so it stays out of the percentage: pct = (finished + on track) / (finished + on track + at risk + overdue).
+ * 100% means everything that has begun is healthy, not that nothing is going on.
+ */
 export function completion(projects: Project[], tasks: PersonalTask[], today?: string): Completion {
-  let done = 0, progress = 0, todo = 0;
+  let done = 0, onTrack = 0, atRisk = 0, overdue = 0, todo = 0;
   for (const p of projects) {
     if (p.group === "closed") { done++; continue; }
+    if (today && p.deadline && p.deadline < today) { overdue++; continue; }
     const k = statusOf(p);
-    if (k === "notstarted") todo++; else progress++;
+    if (k === "risk") atRisk++;
+    else if (k === "notstarted") todo++;
+    else onTrack++;
   }
   for (const t of tasks) {
     if (t.done) { if (!today || recentlyDone(t, today)) done++; }
     else todo++;
   }
-  const total = done + progress + todo;
-  return { done, progress, todo, total, pct: total ? Math.round((done / total) * 100) : 0 };
+  const healthy = done + onTrack;
+  const committed = healthy + atRisk + overdue;
+  return { done, onTrack, atRisk, overdue, todo, total: committed + todo, healthy, committed, pct: committed ? Math.round((healthy / committed) * 100) : 0 };
 }
 
 export function relativeTime(at: string, now = Date.now()): string {

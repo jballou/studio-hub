@@ -169,14 +169,16 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
           </div>
 
           <div className="min-w-0">
-            <Card title="Task completion" hint="Tickets, finished vs open">
+            <Card title="Capacity health" hint="A healthy mix: finished, on track, and room for what's next">
               <Gauge
                 pct={comp.pct}
-                caption={`${comp.done} of ${comp.total} completed`}
+                caption={`${comp.healthy} of ${comp.committed} on track or done`}
                 parts={[
-                  { key: "done", label: "Completed", color: "var(--color-data-ok)", count: comp.done },
-                  { key: "progress", label: "In progress", color: "var(--color-data-progress)", count: comp.progress },
-                  { key: "todo", label: "To do", color: "var(--color-data-none)", count: comp.todo },
+                  { key: "done", label: "Completed", color: "var(--color-data-done)", count: comp.done },
+                  { key: "ontrack", label: "On track", color: "var(--color-data-ontrack)", count: comp.onTrack },
+                  { key: "risk", label: "At risk or blocked", color: "var(--color-data-risk)", count: comp.atRisk },
+                  { key: "overdue", label: "Overdue", color: "var(--color-data-overdue)", count: comp.overdue },
+                  { key: "todo", label: "To do", color: "var(--color-data-todo)", count: comp.todo },
                 ]}
               />
               <div className="mt-4 border-t border-line pt-4">

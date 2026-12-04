@@ -20,14 +20,14 @@ function arc(from: number, to: number): string {
   return `M ${pt(ro, a0)} A ${ro} ${ro} 0 ${large} 1 ${pt(ro, a1)} L ${pt(ri, b1)} A ${ri} ${ri} 0 ${large} 0 ${pt(ri, b0)} Z`;
 }
 
-/** Half-circle gauge: share finished, with the three parts in the legend so color is never the only cue. */
+/** Half-circle gauge: share of started work that is finished or on track, with every part in the legend so color is never the only cue. */
 export function Gauge({ parts, pct, caption }: { parts: Part[]; pct: number; caption: string }) {
   const shown = parts.filter((s) => s.count > 0);
   const total = shown.reduce((n, s) => n + s.count, 0);
   const free = 180 - GAP_DEG * Math.max(shown.length - 1, 0);
   return (
     <div>
-      <svg viewBox="0 0 200 112" role="img" aria-label={`${pct}% complete. ${parts.map((s) => `${s.label}: ${s.count}`).join(". ")}`} className="mx-auto block w-full max-w-[18rem] overflow-visible">
+      <svg viewBox="0 0 200 112" role="img" aria-label={`${pct}% healthy. ${parts.map((s) => `${s.label}: ${s.count}`).join(". ")}`} className="mx-auto block w-full max-w-[18rem] overflow-visible">
         {total === 0 && <path d={arc(0, 180)} fill="var(--color-n-150)" stroke="var(--color-n-150)" strokeWidth={INSET * 2} strokeLinejoin="round" />}
         {shown.map((s, i) => {
           const before = shown.slice(0, i).reduce((n, x) => n + (x.count / total) * free + GAP_DEG, 0);
