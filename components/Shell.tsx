@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { NewProjectButton } from "./NewProjectButton";
+import { PresenceStack } from "./PresenceStack";
 
 /**
  * The slim bar above each page: the page's title (drawn here by PageTitle) and the New project button.
@@ -29,7 +30,7 @@ export function TopBar() {
         {/* Phones: the sidebar is a drawer, opened from here. */}
         <button onClick={() => window.dispatchEvent(new Event("sidebar-open"))} aria-label="Open menu" className="btn btn-ghost btn-icon relative -ml-2 shrink-0 md:hidden"><Icon name="menu" size={20} />{waiting > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-round bg-bad-fg ring-2 ring-white" role="img" aria-label={`${waiting} waiting on you`} />}</button>
         <div id="page-title" className="min-w-0 truncate text-xl font-bold text-ink empty:hidden" />
-        <div className="ml-auto"><NewProjectButton /></div>
+        <div className="ml-auto flex items-center gap-4"><PresenceStack /><NewProjectButton /></div>
       </div>
     </header>
   );

@@ -48,7 +48,7 @@ export async function jiraSession(req: Request): Promise<JiraSession> {
   if (!access.active) throw new JiraError(403, "Your access has been removed. Ask a Brand Creative admin.");
   // "Last active" in the admin list. Background polling (the bell, who-am-I, avatars) doesn't count as activity.
   const path = new URL(req.url).pathname;
-  if (!/^\/api\/(notifications|me$|avatars|usage)/.test(path)) waitUntil(touchActive(email).catch(() => {}));
+  if (!/^\/api\/(notifications|me$|avatars|usage|presence)/.test(path)) waitUntil(touchActive(email).catch(() => {}));
   const cloudId = token.cloudId ?? (await cloudFor(token.accessToken));
   if (!cloudId) throw new JiraError(403, "Your Atlassian account can't reach the configured Jira site.");
   return {

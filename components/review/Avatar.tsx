@@ -5,7 +5,7 @@ import { useAvatarUrl } from "@/lib/avatars";
 import type { User } from "@/lib/types";
 
 /** A person's picture when they've added one, otherwise their initials. */
-export function Avatar({ user, size = 32 }: { user?: User; size?: number }) {
+export function Avatar({ user, size = 32, tone }: { user?: User; size?: number; /** a background class, for places where each person gets their own colour */ tone?: string }) {
   const url = useAvatarUrl(user?.id);
   const [failed, setFailed] = useState<string | null>(null);
   if (url && failed !== url) {
@@ -16,7 +16,7 @@ export function Avatar({ user, size = 32 }: { user?: User; size?: number }) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-round font-bold text-n-50 ${user?.role === "creative" ? "bg-brand-dark" : "bg-n-700"}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-round font-bold text-n-50 ${tone ?? (user?.role === "creative" ? "bg-brand-dark" : "bg-n-700")}`}
       style={{ width: size, height: size, fontSize: 12 }}
     >
       {user?.initials ?? "?"}
