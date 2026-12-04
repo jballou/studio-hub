@@ -9,10 +9,7 @@ self.addEventListener("push", (e) => {
   const tell = async (msg) => { for (const c of await self.clients.matchAll({ includeUncontrolled: true })) c.postMessage(msg); };
   e.waitUntil(self.registration.showNotification(m.title || "Creative Hub", {
     body: m.body || "",
-    tag: m.tag || undefined,
-    renotify: !!m.tag,
     icon: "/brand/monkey-192.png",
-    badge: "/brand/monkey-192.png",
     data: { url: m.url || "/" },
   }).then(() => tell({ type: "hub-push-shown", tag: m.tag }), (err) => tell({ type: "hub-push-error", tag: m.tag, message: String(err && err.message || err) })));
 });
