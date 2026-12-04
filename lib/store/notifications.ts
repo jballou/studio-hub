@@ -16,6 +16,7 @@ export type NewNotification = Omit<AppNotification, "id" | "createdAt" | "readAt
  */
 export async function notify(recipientIds: string[], n: NewNotification): Promise<void> {
   const ids = [...new Set(recipientIds.filter(Boolean))];
+  const fresh: string[] = [];
   await Promise.all(ids.map((id) =>
     updateDoc(name(id), empty, (d) => {
       const at = new Date().toISOString();
@@ -25,13 +26,15 @@ export async function notify(recipientIds: string[], n: NewNotification): Promis
         existing.createdAt = at;
         d.items = [existing, ...d.items.filter((x) => x !== existing)];
       } else {
+        fresh.push(id);
         d.items = [{ ...n, id: crypto.randomUUID(), createdAt: at, readAt: null }, ...d.items].slice(0, KEEP);
       }
       return { data: d, result: undefined };
     }).catch(() => undefined), // a missed notification must never fail the action that caused it
   ));
   // Comments are found by the bell's own poll while the person is already looking, so they don't also pop up on the desktop.
-  if (n.kind !== "jira-comment" && ids.length) { const { msg, category } = pushForNotification(n); await sendPush(ids, msg, category); }
+  // Only a new line gets a banner: more items folded into one the person hasn't read yet (a 5-design batch) stay quiet.
+  if (n.kind !== "jira-comment" && fresh.length) { const { msg, category } = pushForNotification(n); await sendPush(fresh, msg, category); }
 }
 
 export async function listNotifications(accountId: string, limit = 30): Promise<{ items: AppNotification[]; unread: number }> {
