@@ -129,28 +129,29 @@ export function headline(events: DayEvent[], focus: FocusItem[], today: string, 
 
 export type StatusKey = "review" | "risk" | "progress" | "tasks" | "notstarted";
 
-/** Order and colors are fixed so a slice keeps its color however many slices are showing. Hexes are the brand's chart steps. */
-export const STATUS_META: { key: StatusKey; label: string; color: string }[] = [
-  { key: "review", label: "In review or feedback", color: "#5568bf" },
-  { key: "risk", label: "Blocked or at risk", color: "#a95c18" },
-  { key: "progress", label: "In progress", color: "#348289" },
-  { key: "tasks", label: "My open tasks", color: "#a18102" },
-  { key: "notstarted", label: "Not started", color: "#686764" },
-];
+export type HealthKey = "done" | "ontrack" | "risk" | "overdue" | "todo";
+
+/** One palette for how work is doing, used by the capacity gauge, the timelines and the meters. Green 200, Green 500, Yellow 500, Orange 400, Teal 400. */
+export const HEALTH: Record<HealthKey, { label: string; color: string; icon: "circleCheck" | "loader" | "shieldAlert" | "alarmClock" | "clipboardCheck" }> = {
+  done: { label: "Completed", color: "var(--color-data-done)", icon: "circleCheck" },
+  ontrack: { label: "On track", color: "var(--color-data-ontrack)", icon: "loader" },
+  risk: { label: "At risk or blocked", color: "var(--color-data-risk)", icon: "shieldAlert" },
+  overdue: { label: "Overdue", color: "var(--color-data-overdue)", icon: "alarmClock" },
+  todo: { label: "To do", color: "var(--color-data-todo)", icon: "clipboardCheck" },
+};
+
+/** Where an open ticket stands. A passed deadline wins over a flag, and work that hasn't started can't be at risk. */
+export function healthOf(p: Project, today?: string): Exclude<HealthKey, "done"> {
+  if (today && p.deadline && p.deadline < today) return "overdue";
+  const k = statusOf(p);
+  return k === "risk" ? "risk" : k === "notstarted" ? "todo" : "ontrack";
+}
 
 function statusOf(p: Project): StatusKey {
   if (p.flag === "blocked" || p.flag === "at-risk" || p.flag === "needs-info" || p.flag === "on-hold") return "risk";
   if (p.stage === "In review" || p.stage === "In feedback") return "review";
   if (p.stage === "In progress") return "progress";
   return "notstarted";
-}
-
-/** How many open tickets and tasks sit in each status. Zero-count statuses are kept so the legend stays stable. */
-export function statusBreakdown(projects: Project[], tasks: PersonalTask[]): { key: StatusKey; label: string; color: string; count: number }[] {
-  const counts = new Map<StatusKey, number>();
-  for (const p of projects) if (p.group !== "closed") counts.set(statusOf(p), (counts.get(statusOf(p)) ?? 0) + 1);
-  counts.set("tasks", tasks.filter((t) => !t.done).length);
-  return STATUS_META.map((m) => ({ ...m, count: counts.get(m.key) ?? 0 }));
 }
 
 export type Timeline = { pct: number; daysLeft: number | null; state: "ok" | "watch" | "late" | "none"; from: string; to: string };
@@ -190,7 +191,7 @@ export { addDay };
 /** Open tickets whose submitted-to-deadline span overlaps the window. Tickets with no deadline have no span and are skipped. */
 export function ganttBars(projects: Project[], windowStart: string, days: number, today: string): { bars: GanttBar[]; undated: number } {
   const winEnd = addDay(windowStart, days - 1);
-  const color = (p: Project) => STATUS_META.find((m) => m.key === statusOf(p))!.color;
+  const color = (p: Project) => HEALTH[healthOf(p, today)].color;
   const bars: GanttBar[] = [];
   let undated = 0;
   for (const p of projects) {
@@ -221,11 +222,8 @@ export function completion(projects: Project[], tasks: PersonalTask[], today?: s
   let done = 0, cancelled = 0, onTrack = 0, atRisk = 0, overdue = 0, todo = 0;
   for (const p of projects) {
     if (p.group === "closed") { if (wasCancelled(p)) cancelled++; else done++; continue; }
-    if (today && p.deadline && p.deadline < today) { overdue++; continue; }
-    const k = statusOf(p);
-    if (k === "risk") atRisk++;
-    else if (k === "notstarted") todo++;
-    else onTrack++;
+    const h = healthOf(p, today);
+    if (h === "overdue") overdue++; else if (h === "risk") atRisk++; else if (h === "todo") todo++; else onTrack++;
   }
   for (const t of tasks) {
     if (t.done) { if (!today || recentlyDone(t, today)) done++; }

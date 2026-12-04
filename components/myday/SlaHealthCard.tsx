@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SLA_MIN_SAMPLE, slaBand, type SlaHealth } from "@/lib/sla";
 import { SLA_WINDOW } from "@/hooks/useSlaHealth";
 
-const BAND_COLOR = { ok: "var(--color-data-ok)", watch: "var(--color-data-watch)", stretch: "var(--color-data-progress)" } as const;
+const BAND_COLOR = { ok: "var(--color-data-ontrack)", watch: "var(--color-data-risk)", stretch: "var(--color-data-overdue)" } as const;
 
 /**
  * How finished work compares with the turnaround agreed for its kind of request. It describes the process, not the person:
@@ -59,7 +59,7 @@ export function SlaHealthCard({ health, who = "your" }: { health: SlaHealth | nu
                         <span className="tabular-nums text-muted">avg {t.avgDays} days · target {t.target}</span>
                       </div>
                       <div className="relative mt-2 h-2 rounded-round bg-n-150" aria-hidden="true">
-                        <div className="h-2 rounded-round" style={{ width: `${Math.min(100, (t.avgDays / Math.max(t.target * 2, 1)) * 100)}%`, background: over ? "var(--color-data-progress)" : "var(--color-data-ok)" }} />
+                        <div className="h-2 rounded-round" style={{ width: `${Math.min(100, (t.avgDays / Math.max(t.target * 2, 1)) * 100)}%`, background: over ? "var(--color-data-overdue)" : "var(--color-data-ontrack)" }} />
                         <span className="absolute -top-1 h-4 w-0.5 bg-ink" style={{ left: "50%" }} title={`Target: ${t.target} days`} />
                       </div>
                     </li>

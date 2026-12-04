@@ -158,7 +158,7 @@ function Gantt({ lanes, today }: { lanes: Lane[]; today: string }) {
                           href={`/projects/${b.key}`}
                           title={`${b.title}: ${b.project.statusName ?? b.project.stage}, ${b.project.startDate || b.project.submittedAt} to ${b.project.deadline}${b.late ? " (late)" : ""}`}
                           className="flex h-7 items-center gap-2 overflow-hidden rounded-tight px-2 text-xs font-medium text-ink"
-                          style={{ gridColumn: `${b.from + 2} / ${b.to + 3}`, background: `color-mix(in srgb, ${b.color} 22%, var(--card))`, borderLeft: b.clippedLeft ? undefined : `3px solid ${b.color}`, outline: b.late ? "1.5px solid #8a3734" : undefined }}
+                          style={{ gridColumn: `${b.from + 2} / ${b.to + 3}`, background: `color-mix(in srgb, ${b.color} 22%, var(--card))`, borderLeft: b.clippedLeft ? undefined : `3px solid ${b.color}` }}
                         >
                           {b.clippedLeft && <span aria-hidden>◂</span>}
                           <span className="truncate">{b.title}</span>

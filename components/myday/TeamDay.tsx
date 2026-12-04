@@ -7,7 +7,7 @@ import { StaleNotice } from "@/components/ui/StaleNotice";
 import { Callout, StatusTag, Tag } from "@/components/ui/Tag";
 import { IssueIcon } from "@/components/ui/IssueIcon";
 import { teamRepo } from "@/lib/data";
-import { addDay, completion, focusList, ganttBars, localDay, STATUS_META, tileItems, type TileKind } from "@/lib/myday/plan";
+import { addDay, completion, focusList, ganttBars, localDay, HEALTH, tileItems, type TileKind } from "@/lib/myday/plan";
 import type { Person, Project } from "@/lib/types";
 import { Gantt, Gauge } from "./Charts";
 import { SlaHealthCard } from "./SlaHealthCard";
@@ -142,7 +142,7 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
               >
                 {bars.length === 0 ? <p className="py-6 text-center text-sm text-muted">No tickets with dates in this window.</p> : <Gantt bars={shownBars} days={days} today={today!} start={winStart} />}
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-                  {STATUS_META.filter((m) => m.key !== "tasks").map((m) => <span key={m.key} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-tight" style={{ background: m.color }} aria-hidden />{m.label}</span>)}
+                  {(["ontrack", "risk", "overdue", "todo"] as const).map((k) => <span key={k} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-tight" style={{ background: HEALTH[k].color }} aria-hidden />{HEALTH[k].label}</span>)}
                 </div>
                 {bars.length > 8 && <button onClick={() => setShowAll(!showAll)} className="mt-2 text-xs font-medium text-brand hover:underline">{showAll ? "Show fewer" : `Show all ${bars.length} tickets`}</button>}
                 {undated > 0 && <p className="mt-2 text-xs text-muted">{undated} {undated === 1 ? "ticket has" : "tickets have"} no deadline, so {undated === 1 ? "it isn't" : "they aren't"} on the timeline.</p>}
@@ -174,11 +174,11 @@ export function TeamDay({ person, members, picker, onPick }: { person: string; m
                 pct={comp.pct}
                 caption={`${comp.healthy} of ${comp.committed} on track or done`}
                 parts={[
-                  { key: "done", label: "Completed", color: "var(--color-data-done)", count: comp.done, note: comp.cancelled ? `${comp.cancelled} cancelled, not counted` : undefined, icon: "circleCheck" },
-                  { key: "ontrack", label: "On track", color: "var(--color-data-ontrack)", count: comp.onTrack, icon: "loader" },
-                  { key: "risk", label: "At risk or blocked", color: "var(--color-data-risk)", count: comp.atRisk, icon: "shieldAlert" },
-                  { key: "overdue", label: "Overdue", color: "var(--color-data-overdue)", count: comp.overdue, icon: "alarmClock" },
-                  { key: "todo", label: "To do", color: "var(--color-data-todo)", count: comp.todo, icon: "clipboardCheck" },
+                  { key: "done", ...HEALTH.done, count: comp.done, note: comp.cancelled ? `${comp.cancelled} cancelled, not counted` : undefined },
+                  { key: "ontrack", ...HEALTH.ontrack, count: comp.onTrack },
+                  { key: "risk", ...HEALTH.risk, count: comp.atRisk },
+                  { key: "overdue", ...HEALTH.overdue, count: comp.overdue },
+                  { key: "todo", ...HEALTH.todo, count: comp.todo },
                 ]}
               />
               <div className="mt-4 border-t border-line pt-4">

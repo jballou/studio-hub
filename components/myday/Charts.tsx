@@ -72,7 +72,7 @@ export function Gauge({ parts, pct, caption }: { parts: Part[]; pct: number; cap
   );
 }
 
-const BAR = { ok: "var(--color-data-ok)", watch: "var(--color-data-watch)", late: "var(--color-data-late)", none: "var(--color-data-none)" } as const;
+const BAR = { ok: "var(--color-data-ontrack)", watch: "var(--color-data-risk)", late: "var(--color-data-overdue)", none: "var(--color-data-todo)" } as const;
 const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 /** Time used between submission and deadline. Fills red once the deadline has passed. */
@@ -125,7 +125,6 @@ export function Gantt({ bars, days, today, start }: { bars: GanttBar[]; days: st
                     gridColumn: `${b.from + 2} / ${b.to + 3}`,
                     background: `color-mix(in srgb, ${b.color} 22%, var(--card))`,
                     borderLeft: b.clippedLeft ? undefined : `3px solid ${b.color}`,
-                    outline: b.late ? "1.5px solid var(--color-data-late)" : undefined,
                   }}
                 >
                   {b.clippedLeft && <span aria-hidden>◂</span>}
