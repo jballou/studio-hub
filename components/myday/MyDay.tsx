@@ -21,6 +21,7 @@ import { healthFor, useSlaData } from "@/hooks/useSlaHealth";
 import { NoStartTag, PlanWork } from "@/components/projects/PlanWork";
 import { needsStartDate } from "@/lib/startdate";
 import { PlanWorkCard } from "./PlanWorkCard";
+import { allDoneMessage } from "@/lib/myday/all-done";
 import { localTimezone, timezoneOptions, zoneAbbr } from "@/lib/time";
 import type { PersonalTask, Project, User } from "@/lib/types";
 import { Avatar } from "@/components/review/Avatar";
@@ -348,7 +349,7 @@ export function MyDay({ headerExtra }: { /** shown beside the Add new task butto
               {schedule.length === 0 ? (
                 <p className="text-sm text-muted">{google?.connected ? "Nothing on your calendar today." : "No timed items today."}</p>
               ) : shownSchedule.length === 0 && !next ? (
-                <p className="text-sm text-muted">Everything on today&apos;s calendar is finished.</p>
+                <p className="text-sm font-medium text-ink">{allDoneMessage(now, tz)}</p>
               ) : (
                 <ul className="space-y-2">
                   {shownSchedule.map((r, i) => {
