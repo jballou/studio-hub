@@ -197,7 +197,7 @@ export function Sidebar() {
     : undefined;
 
   const row = (active: boolean) =>
-    `relative flex h-8 items-center gap-2 rounded-tight text-sm font-medium max-md:h-10 ${collapsed ? "justify-center px-2" : "px-4"} ${active ? (slideReady ? "text-ink" : "bg-white text-ink shadow-sm") : "text-n-800 hover:bg-white/60"}`;
+    `relative flex h-8 items-center gap-2 rounded-tight text-sm font-medium max-md:h-10 ${collapsed ? "justify-center px-2" : "px-4"} ${active ? (slideReady ? "text-ink" : "bg-n-50 text-ink shadow-sm") : "text-n-800 hover:bg-n-50/60"}`;
 
   const navLink = (i: Item, badge?: number) => {
     const active = i.match(pathname);
@@ -238,7 +238,7 @@ export function Sidebar() {
         inert={phone && !drawer}
         className={`sticky top-0 z-40 flex h-screen shrink-0 flex-col px-4 py-2 t-layout max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:w-64 max-md:bg-(--shell) max-md:shadow-xl max-md:t-move ${drawer ? "" : "max-md:-translate-x-full"} ${collapsed ? "w-16" : "w-64"}`}
       >
-        <span ref={pill} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 rounded-tight bg-white opacity-0 shadow-sm ${slideReady ? "t-move" : ""}`} />
+        <span ref={pill} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 rounded-tight bg-n-50 opacity-0 shadow-sm ${slideReady ? "t-move" : ""}`} />
         <div className={`mb-2 flex ${collapsed ? "flex-col items-center gap-2" : "items-center gap-2"}`}>
           <Link href={me?.role === "requester" ? "/briefs" : "/my-day"} title="Brand Creative Hub" className={`flex min-w-0 flex-1 items-center gap-2 text-sm font-bold text-ink ${collapsed ? "justify-center" : ""}`}>
             <Logo size={32} />
