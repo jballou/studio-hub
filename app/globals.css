@@ -184,6 +184,19 @@ html { scrollbar-gutter: stable; }
 
   /* Cards: soft corners, a hairline border and a faint lift. */
   .card { background: var(--card); border: 1px solid var(--color-line); border-radius: var(--radius-loose); box-shadow: 0 1px 2px rgb(30 40 35 / 0.04), 0 8px 24px -12px rgb(30 40 35 / 0.12); }
+  /* ---- Fields: inputs, selects and textareas share one look and two heights ----
+     .field is 40px (default, sits beside btn-md). .field-sm is 32px (sits beside btn-sm, chips and seg). */
+  .field { display: block; height: 40px; width: 100%; min-width: 0; padding: 0 16px; border: 1px solid var(--color-control); border-radius: var(--radius-tight); background: var(--card); color: var(--color-ink); font-size: 14px; line-height: 24px; transition: border-color var(--dur-fast) var(--ease-standard); }
+  .field::placeholder { color: var(--color-n-650); }
+  .field:hover:not(:disabled, [readonly]) { border-color: var(--color-brand); }
+  .field:disabled { opacity: 0.4; cursor: default; }
+  .field-sm { height: 32px; padding: 0 8px; font-size: 12px; line-height: 20px; }
+  select.field { padding-inline: 8px; }
+  textarea.field { height: auto; min-height: 80px; padding: 8px 16px; }
+
+  /* Well: a recessed area inside a card (a picture, a chart). Its corners are the card's minus the card's padding. */
+  .well { background: var(--color-n-100); border-radius: var(--radius-tight); }
+
   .card-hover { transition: box-shadow var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
   /* Brand library tiles: outline color change and a small lift, no shadow. */
   .tile-hover { box-shadow: none; transition: transform var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
