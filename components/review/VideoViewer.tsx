@@ -214,7 +214,7 @@ export function VideoViewer({
           <div className="absolute inset-y-0 left-0 rounded-round bg-brand" style={{ width: `${pct}%` }} />
         </div>
         <div
-          className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-round border-2 border-brand bg-white shadow t-move ${dragging ? "scale-125" : "group-hover:scale-110"}`}
+          className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-round border-2 border-brand bg-card shadow t-move ${dragging ? "scale-125" : "group-hover:scale-110"}`}
           style={{ left: `${pct}%` }}
         />
       </div>
@@ -252,7 +252,7 @@ export function VideoViewer({
     // One card: artwork on top, controls attached below.
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-6">
-        <div className="w-full max-w-3xl overflow-hidden rounded-loose border border-line bg-white shadow-lg">
+        <div className="w-full max-w-3xl overflow-hidden rounded-loose border border-line bg-card shadow-lg">
           <div className="flex h-52 flex-col items-center justify-center gap-2 bg-n-150 text-ink">
             {failed ? (
               <span className="px-6 text-center text-sm">Audio could not be loaded. Check the file still exists and your browser can play its format.</span>
@@ -274,7 +274,7 @@ export function VideoViewer({
     <div className="relative flex min-h-0 flex-1 flex-col">
       <Stage aspect={natural ?? aspect} zoom={zoom} baseWidth={baseW} reserve={usingFallback ? 0 : 104}>
         {videoEl}
-        {usingFallback && <iframe src={fallbackEmbed} title="Drive player" allow="autoplay" className="absolute inset-0 h-full w-full border-0 bg-white" />}
+        {usingFallback && <iframe src={fallbackEmbed} title="Drive player" allow="autoplay" className="absolute inset-0 h-full w-full border-0 bg-card" />}
         {failed && !fallbackEmbed && (
           <div className="absolute inset-0 flex items-center justify-center bg-neutral-900 p-6 text-center text-sm text-white">
             {audio ? "Audio could not be loaded. Check the file still exists and your browser can play its format." : "Video could not be loaded. Use “Load local video” to review an MP4 from your machine."}
@@ -284,13 +284,13 @@ export function VideoViewer({
       </Stage>
 
       {usingFallback ? (
-        <p className="border-t border-line bg-white px-4 py-4 text-sm">
+        <p className="border-t border-line bg-card px-4 py-4 text-sm">
           {fallbackHost} wouldn&apos;t stream this file here, so its own player is shown. Type the time you&apos;re at when you comment.
           {fallbackHost === "Drive" && <> To play it here with automatic timestamps, <a href="/api/google/connect" className="font-medium text-brand underline">connect Google with Drive access</a> (you need to be able to open the file in Drive).</>}
         </p>
       ) : (
       <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-4">
-        <div className="pointer-events-auto w-full max-w-3xl rounded-loose border border-line bg-white px-4 pb-4 pt-2 shadow-lg">
+        <div className="pointer-events-auto w-full max-w-3xl rounded-loose border border-line bg-card px-4 pb-4 pt-2 shadow-lg">
           {bar}
         </div>
       </div>

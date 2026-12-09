@@ -10,7 +10,7 @@ import { loadSource, loadSources, saveUserSources } from "@/lib/calendar/store";
 import { SOURCE_TYPES, type CalendarSource, type ItemType, type SourceResult } from "@/lib/calendar/types";
 import { PageTitle } from "@/components/PageTitle";
 
-const field = "w-full rounded-tight border border-control bg-white px-4 py-2 text-sm";
+const field = "w-full rounded-tight border border-control bg-card px-4 py-2 text-sm";
 
 export function SourcesView() {
   const [sources, setSources] = useState<CalendarSource[]>([]);

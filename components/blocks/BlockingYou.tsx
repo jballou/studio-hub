@@ -71,7 +71,7 @@ export function BlockingYou() {
 
               {openKey === b.key ? (
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note, e.g. Approved in Slack" aria-label="Note" className="min-w-64 flex-1 rounded-tight border border-control bg-white px-4 py-2 text-sm" />
+                  <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note, e.g. Approved in Slack" aria-label="Note" className="min-w-64 flex-1 rounded-tight border border-control bg-card px-4 py-2 text-sm" />
                   <button disabled={busy} onClick={() => resolve(b.key)} className="btn btn-md btn-primary">Confirm</button>
                   <button onClick={() => { setOpenKey(null); setNote(""); }} className="btn btn-md btn-secondary">Cancel</button>
                 </div>

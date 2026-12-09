@@ -55,7 +55,7 @@ export function FontDownload() {
         {off && <span className="text-xs text-muted">{me?.isAdmin ? "Add the font file in Preferences, Brand library." : "Not available yet."}</span>}
       </div>
 
-      <dialog ref={dlg} aria-labelledby="lic-h" className="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-loose border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-black/40" onClose={() => setBusy(false)}>
+      <dialog ref={dlg} aria-labelledby="lic-h" className="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-loose border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-black/40" onClose={() => setBusy(false)}>
         <div className="flex max-h-[min(90dvh,48rem)] flex-col">
           <header className="border-b border-line p-6">
             <h2 id="lic-h" className="text-xl font-bold">{FONT_LICENSE.title}</h2>

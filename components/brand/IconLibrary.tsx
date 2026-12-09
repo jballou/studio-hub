@@ -45,7 +45,7 @@ export function IconLibrary() {
         <label className="relative block">
           <span className="sr-only">Search icons</span>
           <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"><Icon name="search" size={16} /></span>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${icons.length} icons`} className="block h-12 w-full rounded-tight border border-control bg-white pl-10 pr-4 text-sm" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${icons.length} icons`} className="block h-12 w-full rounded-tight border border-control bg-card pl-10 pr-4 text-sm" />
         </label>
         <p className="mb-4 mt-4 text-sm text-muted" aria-live="polite">{shown.length} {shown.length === 1 ? "icon" : "icons"}</p>
         {shown.length === 0 ? (

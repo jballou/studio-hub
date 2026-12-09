@@ -26,7 +26,7 @@ export function MovedNotice() {
   if (!MOVED_TO || here === null) return null;
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-n-1000/60 p-4 backdrop-blur-sm">
-      <div role="alertdialog" aria-modal="true" aria-labelledby="moved-title" aria-describedby="moved-body" className="w-full max-w-md rounded-loose border border-line bg-white p-8 text-center shadow-xl">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="moved-title" aria-describedby="moved-body" className="w-full max-w-md rounded-loose border border-line bg-card p-8 text-center shadow-xl">
         <Logo size={48} className="mx-auto mb-4 shadow-md" />
         <h2 id="moved-title" className="text-xl font-bold">The Brand Creative Hub has moved</h2>
         <p id="moved-body" className="mt-2 text-sm text-muted">

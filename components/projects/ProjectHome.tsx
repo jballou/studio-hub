@@ -250,7 +250,7 @@ export function ProjectHome({ jiraKey }: { jiraKey: string }) {
                   <li key={s} className="flex flex-1 flex-col items-center text-center text-xs" aria-current={i === current ? "step" : undefined}>
                     <div className="flex w-full items-center">
                       <span className={`h-0.5 flex-1 ${i === 0 ? "bg-transparent" : i <= current ? "bg-brand" : "bg-n-200"}`} />
-                      <span className={`flex h-7 w-7 items-center justify-center rounded-round border-2 ${i < current ? "border-brand bg-brand text-n-50" : i === current ? "border-brand bg-white text-brand" : "border-n-200 bg-white text-n-650"}`}>
+                      <span className={`flex h-7 w-7 items-center justify-center rounded-round border-2 ${i < current ? "border-brand bg-brand text-n-50" : i === current ? "border-brand bg-card text-brand" : "border-n-200 bg-card text-n-650"}`}>
                         {i < current ? <Icon name="check" size={14} /> : <span className="font-bold">{i + 1}</span>}
                       </span>
                       <span className={`h-0.5 flex-1 ${i === STAGES.length - 1 ? "bg-transparent" : i < current ? "bg-brand" : "bg-n-200"}`} />

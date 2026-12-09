@@ -64,7 +64,7 @@ export function AdminBrand() {
       setTagRun(null);
     }
   }
-  const input = "mt-2 block w-full rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal";
+  const input = "mt-2 block w-full rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal";
 
   return (
     <main className="page [&>*:not(.fixed)]:max-w-3xl">

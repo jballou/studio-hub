@@ -79,10 +79,10 @@ export function AdminOkr() {
       <section className="card mb-4 p-6" aria-labelledby="source">
         <h2 id="source" className="text-lg font-bold">Source</h2>
         <label className="mt-4 block text-sm font-bold">Google Sheet link
-          <input value={sheet} onChange={(e) => setSheet(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" className="mt-2 block w-full rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal" />
+          <input value={sheet} onChange={(e) => setSheet(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" className="mt-2 block w-full rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal" />
         </label>
         <label className="mt-4 block text-sm font-bold">Tabs to read
-          <input value={tabs} onChange={(e) => setTabs(e.target.value)} className="mt-2 block w-full rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal" />
+          <input value={tabs} onChange={(e) => setTabs(e.target.value)} className="mt-2 block w-full rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal" />
           <span className="mt-2 block text-xs font-normal text-muted">Exact tab names, separated by commas. Start with Marketing.</span>
         </label>
         <div className="mt-4"><button onClick={() => run("save")} disabled={!sheet.trim() || busy !== null} className="btn btn-md btn-primary">{busy === "save" ? "Saving…" : "Save"}</button></div>

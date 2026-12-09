@@ -72,7 +72,7 @@ export function InterviewPanel({ week, onFinish, onClose }: { week: string; onFi
             </div>
           )}
           <label className="mt-4 block text-sm font-bold"><span className="sr-only">Your answer</span>
-            <textarea ref={box} value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={2000} placeholder="A sentence is plenty." className="block w-full rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal" />
+            <textarea ref={box} value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={2000} placeholder="A sentence is plenty." className="block w-full rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal" />
           </label>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button onClick={() => answer(text)} disabled={busy || !text.trim()} className="btn btn-md btn-primary">{busy ? "Saving…" : "Save and continue"}</button>

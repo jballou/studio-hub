@@ -85,7 +85,7 @@ export function ColorsView() {
         <label className="relative block max-w-xl">
           <span className="sr-only">Search colors</span>
           <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"><Icon name="search" size={16} /></span>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, HEX, RGB or PMS" className="block h-12 w-full rounded-tight border border-control bg-white pl-10 pr-4 text-sm" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, HEX, RGB or PMS" className="block h-12 w-full rounded-tight border border-control bg-card pl-10 pr-4 text-sm" />
         </label>
         {term && <p className="text-sm text-muted" aria-live="polite">{total} {total === 1 ? "color" : "colors"} for “{q.trim()}”</p>}
         {!term && (

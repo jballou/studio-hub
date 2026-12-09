@@ -99,7 +99,7 @@ function ThreadCard({
     <div
       ref={ref}
       onClick={onSelect}
-      className={`cursor-pointer rounded-loose border bg-white p-4 text-sm shadow-sm ${selected ? "border-brand" : "border-line"} ${resolved ? "opacity-75" : ""}`}
+      className={`cursor-pointer rounded-loose border bg-card p-4 text-sm shadow-sm ${selected ? "border-brand" : "border-line"} ${resolved ? "opacity-75" : ""}`}
     >
       <div className="flex items-center gap-2">
         <Avatar user={author} />
@@ -374,12 +374,12 @@ export function Composer({
 
   return (
     <div
-      className="field-ring relative mx-auto w-full max-w-2xl rounded-loose border border-line bg-white p-4 shadow-md"
+      className="field-ring relative mx-auto w-full max-w-2xl rounded-loose border border-line bg-card p-4 shadow-md"
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}
     >
       {suggestions.length > 0 && (
-        <ul className="absolute bottom-full left-3 right-3 mb-2 rounded-tight border border-line bg-white shadow">
+        <ul className="absolute bottom-full left-3 right-3 mb-2 rounded-tight border border-line bg-card shadow">
           {suggestions.map((u) => (
             <li key={u.id}>
               <button className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm hover:bg-n-150" onMouseDown={(e) => { e.preventDefault(); insertMention(u); }}>

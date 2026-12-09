@@ -5,7 +5,7 @@ import { PeoplePicker } from "@/components/ui/PeoplePicker";
 import { optionsOf, type AnswerValue, type QNode } from "@/lib/brief/flow";
 import type { Person } from "@/lib/types";
 
-const field = "w-full rounded-tight border border-control bg-white px-4 py-4 text-sm";
+const field = "w-full rounded-tight border border-control bg-card px-4 py-4 text-sm";
 const primary = "btn btn-md btn-primary";
 const ghost = "btn btn-md btn-secondary";
 

@@ -17,7 +17,7 @@ export function PlanWorkCard({ tickets, today, onPlanned }: { tickets: Project[]
   if (tickets.length === 0) return null;
   const sorted = [...tickets].sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999") || a.jiraKey.localeCompare(b.jiraKey));
   return (
-    <section aria-labelledby="plan-h" className="mt-4 rounded-loose border border-warn-line bg-white p-4">
+    <section aria-labelledby="plan-h" className="mt-4 rounded-loose border border-warn-line bg-card p-4">
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <h2 id="plan-h" className="text-base font-bold">Plan work</h2>
         <Tag tone="warn" icon="calendarDays">{tickets.length} without a start date</Tag>

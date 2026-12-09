@@ -15,7 +15,7 @@ import { InterviewPanel } from "./InterviewPanel";
 import { NoteDialog } from "./NoteDialog";
 import { noteLabel } from "./noteMeta";
 
-const field = "mt-2 block w-full rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal disabled:bg-n-150";
+const field = "mt-2 block w-full rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal disabled:bg-n-150";
 const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 type TextKey = "kpis" | "whyItMoved" | "owedThisWeek" | "blockers" | "discussionTopics" | "nextSteps";
@@ -186,7 +186,7 @@ export function ReportsView() {
           <h3 id="notes-h" className="mb-2 text-sm font-bold">Notes from this week ({notes.length})</h3>
           <ul className="space-y-2">
             {notes.map((n) => (
-              <li key={n.id} className="flex items-start gap-2 rounded-tight border border-line bg-white px-4 py-2 text-sm">
+              <li key={n.id} className="flex items-start gap-2 rounded-tight border border-line bg-card px-4 py-2 text-sm">
                 <Tag tone="neutral">{noteLabel(n.type)}</Tag>
                 <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{n.text}</span>
                 {n.source === "interview" && <span className="shrink-0 text-xs text-muted">check-in</span>}

@@ -57,7 +57,7 @@ export function ItemPanel({
       <aside
         role="dialog"
         aria-label={item ? item.title : "Items on this day"}
-        className="fixed right-0 top-0 z-40 flex h-screen w-full max-w-md flex-col overflow-y-auto border-l border-line bg-white p-6 shadow-xl"
+        className="fixed right-0 top-0 z-40 flex h-screen w-full max-w-md flex-col overflow-y-auto border-l border-line bg-card p-6 shadow-xl"
         onKeyDown={(e) => e.key === "Escape" && onClose()}
       >
         <CloseButton onClick={onClose} className="mb-2 self-end" />

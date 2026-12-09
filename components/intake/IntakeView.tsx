@@ -123,7 +123,7 @@ export function IntakeView() {
             const open = panel?.key === p.jiraKey ? panel.action : null;
             const working = busy === p.jiraKey;
             return (
-              <li key={p.jiraKey} className="rounded-tight border border-line bg-white">
+              <li key={p.jiraKey} className="rounded-tight border border-line bg-card">
                 <div className="flex flex-wrap items-start gap-4 p-4">
                   <div className="min-w-0 flex-[1_1_20rem]">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
@@ -169,7 +169,7 @@ export function IntakeView() {
                     {open === "duplicate" && (
                       <label className="mb-2 block text-sm font-bold">Duplicate of
                         <input ref={field as React.Ref<HTMLInputElement>} value={dupe} onChange={(e) => setDupe(e.target.value)} placeholder="MKTGCRTV-123" maxLength={20}
-                          className="mt-2 block h-10 w-full max-w-xs rounded-tight border border-control bg-white px-4 text-sm font-normal" />
+                          className="mt-2 block h-10 w-full max-w-xs rounded-tight border border-control bg-card px-4 text-sm font-normal" />
                       </label>
                     )}
                     <label className="block text-sm font-bold">
@@ -177,7 +177,7 @@ export function IntakeView() {
                       <textarea
                         ref={open === "duplicate" ? undefined : (field as React.Ref<HTMLTextAreaElement>)} value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1500} required={open === "info"}
                         placeholder={open === "info" ? "Who is it for, which sizes, when is it needed…" : "Added to the ticket as a comment."}
-                        className="mt-2 block w-full rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal"
+                        className="mt-2 block w-full rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal"
                       />
                     </label>
                     <p className="mt-2 text-xs text-muted">

@@ -72,7 +72,7 @@ export function FramePicker({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={onCancel}>
-      <div role="dialog" aria-modal="true" aria-label="Import frames" onMouseDown={(e) => e.stopPropagation()} className="flex max-h-[92vh] w-full max-w-5xl flex-col rounded-loose bg-white p-6 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label="Import frames" onMouseDown={(e) => e.stopPropagation()} className="flex max-h-[92vh] w-full max-w-5xl flex-col rounded-loose bg-card p-6 shadow-xl">
         <h2 className="text-2xl font-bold">Import frames</h2>
 
         {res === null && <p className="py-16 text-center text-sm text-muted">Loading frames from Figma…</p>}
@@ -94,11 +94,11 @@ export function FramePicker({
               <button onClick={() => setPicked(new Set())} className="px-4 py-2 text-sm font-bold text-brand hover:underline">Clear</button>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              <select aria-label="Page" value={page} onChange={(e) => { setPage(e.target.value); setVisible(THUMB_CHUNK); }} className="rounded-tight border border-control bg-white px-2 py-2 text-sm">
+              <select aria-label="Page" value={page} onChange={(e) => { setPage(e.target.value); setVisible(THUMB_CHUNK); }} className="rounded-tight border border-control bg-card px-2 py-2 text-sm">
                 <option value="all">All pages ({all.length})</option>
                 {file.pages.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.frames.length})</option>)}
               </select>
-              <input aria-label="Search frames" value={q} onChange={(e) => { setQ(e.target.value); setVisible(THUMB_CHUNK); }} placeholder="Search frames" className="min-w-48 flex-1 rounded-tight border border-control bg-white px-4 py-2 text-sm" />
+              <input aria-label="Search frames" value={q} onChange={(e) => { setQ(e.target.value); setVisible(THUMB_CHUNK); }} placeholder="Search frames" className="min-w-48 flex-1 rounded-tight border border-control bg-card px-4 py-2 text-sm" />
             </div>
             <div className="mt-4 min-h-0 flex-1 overflow-y-auto pr-2" onScroll={(e) => { const el = e.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 300) setVisible((v) => Math.min(v + THUMB_CHUNK, shown.length)); }}>
               {shown.length === 0 ? <p className="py-10 text-center text-sm text-muted">No frames match.</p> : (
@@ -115,7 +115,7 @@ export function FramePicker({
                               // eslint-disable-next-line @next/next/no-img-element
                               ? <img src={thumbs[f.id]} alt="" loading="lazy" className="h-full w-full object-contain" />
                               : <span className="flex h-full w-full items-center justify-center text-xs text-muted">{f.id in thumbs ? "No preview" : i < visible ? "Loading…" : ""}</span>}
-                            {added && <span className="absolute bottom-2 right-2 rounded-round bg-white px-2 py-0 text-xs font-medium">Added</span>}
+                            {added && <span className="absolute bottom-2 right-2 rounded-round bg-card px-2 py-0 text-xs font-medium">Added</span>}
                           </span>
                           <span className="mt-2 block truncate text-sm font-medium">{f.name}</span>
                           <span className="block truncate text-xs text-muted">{f.section ? `${f.section} · ` : ""}{f.w}×{f.h}{page === "all" ? ` · ${f.page}` : ""}</span>

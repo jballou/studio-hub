@@ -63,7 +63,7 @@ export function AdminAgent() {
           </ol>
         )}
         <form onSubmit={(e) => { e.preventDefault(); void send(text); }} className="mt-4 flex gap-2">
-          <input value={text} onChange={(e) => setText(e.target.value)} aria-label="Message the bot" placeholder="Ask about a logo, color, icon or photo…" maxLength={2000} className="block w-full rounded-tight border border-control bg-white px-4 py-2 text-sm" />
+          <input value={text} onChange={(e) => setText(e.target.value)} aria-label="Message the bot" placeholder="Ask about a logo, color, icon or photo…" maxLength={2000} className="block w-full rounded-tight border border-control bg-card px-4 py-2 text-sm" />
           <button type="submit" disabled={busy || !text.trim()} className="btn btn-md btn-primary"><Icon name="reply" size={16} />Send</button>
         </form>
         {turns.length > 0 && <button onClick={() => { setTurns([]); setError(null); }} className="mt-4 text-sm font-medium text-brand hover:underline">Start over</button>}

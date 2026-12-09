@@ -55,7 +55,7 @@ function Card({ p, today }: { p: Project; today: string }) {
 function Queue({ list, members, today, canAssign, busy, onAssign }: { list: Project[]; members: Person[]; today: string; canAssign: boolean; busy: string | null; onAssign: (p: Project, id: string) => void }) {
   const [open, setOpen] = useState(true);
   return (
-    <section aria-labelledby="queue-h" className="mb-6 rounded-loose border border-line bg-white p-4">
+    <section aria-labelledby="queue-h" className="mb-6 rounded-loose border border-line bg-card p-4">
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-2 text-left">
         <span className={`t-move ${open ? "rotate-90" : ""}`}><Icon name="chevronRight" size={16} /></span>
         <h2 id="queue-h" className="text-base font-bold">Unassigned queue</h2>
@@ -73,7 +73,7 @@ function Queue({ list, members, today, canAssign, busy, onAssign }: { list: Proj
                 <select
                   aria-label={`Assign ${p.title}`} value="" disabled={busy === p.jiraKey || members.length === 0}
                   onChange={(e) => e.target.value && onAssign(p, e.target.value)}
-                  className="rounded-tight border border-control bg-white px-2 py-2 text-sm disabled:opacity-50"
+                  className="rounded-tight border border-control bg-card px-2 py-2 text-sm disabled:opacity-50"
                 >
                   <option value="">{busy === p.jiraKey ? "Assigning…" : members.length ? "Assign to…" : "No team members yet"}</option>
                   {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
@@ -89,7 +89,7 @@ function Queue({ list, members, today, canAssign, busy, onAssign }: { list: Proj
 
 function Kanban({ lanes, today }: { lanes: Lane[]; today: string }) {
   return (
-    <div className="overflow-x-auto rounded-tight border border-line bg-white">
+    <div className="overflow-x-auto rounded-tight border border-line bg-card">
       <div className="min-w-[56rem]">
         <div className="grid border-b border-line bg-n-100 text-muted eyebrow" style={{ gridTemplateColumns: `12rem repeat(${COLS.length}, minmax(0, 1fr))` }}>
           <span className="p-4">Person</span>
@@ -123,7 +123,7 @@ function Gantt({ lanes, today }: { lanes: Lane[]; today: string }) {
   const todayIdx = days.indexOf(today);
   const cols = `13rem repeat(${n}, minmax(0, 1fr))`;
   return (
-    <div className="rounded-loose border border-line bg-white p-4">
+    <div className="rounded-loose border border-line bg-card p-4">
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <button onClick={() => setStart(addDay(start, -span))} aria-label="Earlier" className="flex h-8 w-8 items-center justify-center rounded-round border border-control hover:bg-n-150"><span className="rotate-180"><Icon name="chevronRight" size={14} /></span></button>
         <button onClick={() => setStart(addDay(start, span))} aria-label="Later" className="flex h-8 w-8 items-center justify-center rounded-round border border-control hover:bg-n-150"><Icon name="chevronRight" size={14} /></button>
@@ -183,7 +183,7 @@ function CalendarGrid({ lanes, today }: { lanes: Lane[]; today: string }) {
   const week = workWeek(monday);
   const cols = "12rem repeat(5, minmax(0, 1fr))";
   return (
-    <div className="rounded-loose border border-line bg-white p-4">
+    <div className="rounded-loose border border-line bg-card p-4">
       <div className="mb-4 flex items-center gap-2 text-sm">
         <button onClick={() => setMonday(addDay(monday, -7))} aria-label="Previous week" className="flex h-8 w-8 items-center justify-center rounded-round border border-control hover:bg-n-150"><span className="rotate-180"><Icon name="chevronRight" size={14} /></span></button>
         <button onClick={() => setMonday(addDay(monday, 7))} aria-label="Next week" className="flex h-8 w-8 items-center justify-center rounded-round border border-control hover:bg-n-150"><Icon name="chevronRight" size={14} /></button>
@@ -207,7 +207,7 @@ function CalendarGrid({ lanes, today }: { lanes: Lane[]; today: string }) {
                   <ul key={d} aria-label={`${l.name}, ${fmt(d, { weekday: "long", month: "long", day: "numeric" })}`} className={`min-h-16 space-y-2 border-l border-line p-2 ${d === today ? "bg-brand-soft/30" : ""}`}>
                     {placed.filter((x) => x.at?.day === d).map(({ p, at }) => (
                       <li key={p.jiraKey}>
-                        <Link href={`/projects/${p.jiraKey}`} title={`${p.title} (${p.jiraKey})`} className={`block truncate rounded-tight border px-2 py-2 text-xs font-medium hover:border-brand ${p.flag === "blocked" ? "border-bad-line bg-bad-bg text-bad-fg" : d < today ? "border-warn-line bg-warn-bg text-warn-fg" : "border-line bg-white"}`}>
+                        <Link href={`/projects/${p.jiraKey}`} title={`${p.title} (${p.jiraKey})`} className={`block truncate rounded-tight border px-2 py-2 text-xs font-medium hover:border-brand ${p.flag === "blocked" ? "border-bad-line bg-bad-bg text-bad-fg" : d < today ? "border-warn-line bg-warn-bg text-warn-fg" : "border-line bg-card"}`}>
                           {at?.weekend && <span className="mr-2 text-xs uppercase text-muted">{at.weekend}</span>}{p.title}
                         </Link>
                       </li>

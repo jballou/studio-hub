@@ -76,7 +76,7 @@ export function DamUsage() {
           <Icon name={outside ? "check" : "usersRound"} size={14} /> Exclude creative team
         </button>
         <label className="sr-only" htmlFor="dam-range">Period</label>
-        <select id="dam-range" value={days} onChange={(e) => setDays(Number(e.target.value))} className="rounded-tight border border-control bg-white px-4 py-2 text-sm">
+        <select id="dam-range" value={days} onChange={(e) => setDays(Number(e.target.value))} className="rounded-tight border border-control bg-card px-4 py-2 text-sm">
           {RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
         </select>
       </div>
@@ -117,7 +117,7 @@ export function DamUsage() {
                         {pic && isJira ? <LoadingImg src={`/api/brand/drive/file/${id}?kind=${a.kind}&mode=thumb&s=320`} eager={i < 6} className="h-full w-full object-cover" /> : (
                           <div className="flex h-full items-center justify-center text-n-650"><Icon name={KIND_ICON[a.kind] ?? "image"} size={32} /></div>
                         )}
-                        <span className="absolute left-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-round bg-white px-2 text-xs font-bold tabular-nums shadow-sm">{i + 1}</span>
+                        <span className="absolute left-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-round bg-card px-2 text-xs font-bold tabular-nums shadow-sm">{i + 1}</span>
                       </div>
                       <div className="p-4">
                         <p className="truncate text-sm font-bold" title={a.name}>{a.name}</p>

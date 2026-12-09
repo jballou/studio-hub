@@ -6,6 +6,9 @@
 @font-face { font-family: "National 2"; font-weight: 600 800; font-style: normal; font-display: swap; src: url("https://prod.smassets.net/assets/static/fonts/national2/bold.woff2") format("woff2"); }
 
 /* SurveyMonkey brand palette (brand-visuals/colors.md). No hexes outside this file. */
+@theme inline {
+  --color-card: var(--card);
+}
 @theme {
   /* Wide-screen step: the My Day timeline row sits on the same three columns as the tiles above it, so their edges line up. */
   --breakpoint-3xl: 106.25rem;

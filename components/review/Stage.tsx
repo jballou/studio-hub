@@ -45,7 +45,7 @@ export function Stage({
 
   return (
     <div ref={ref} className="flex min-h-0 min-w-0 flex-1 overflow-auto p-2" style={reserve ? { paddingBottom: reserve + 8 } : undefined}>
-      <div className="relative m-auto shrink-0 bg-white shadow-md" style={{ width: size.w, height: size.h }}>
+      <div className="relative m-auto shrink-0 bg-card shadow-md" style={{ width: size.w, height: size.h }}>
         {children}
       </div>
     </div>

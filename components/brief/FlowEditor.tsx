@@ -107,7 +107,7 @@ export function FlowEditor() {
           {history.length > 0 && (
             <label className="text-sm">
               <span className="sr-only">Restore an earlier version</span>
-              <select value="" disabled={busy} onChange={(e) => { const v = Number(e.target.value); if (v && confirm(`Publish version ${v} again as the current questions?`)) guard(() => act(() => flowRepo.restore(v), `Restored version ${v}.`)); }} className="rounded-tight border border-control bg-white px-2 py-2 text-sm">
+              <select value="" disabled={busy} onChange={(e) => { const v = Number(e.target.value); if (v && confirm(`Publish version ${v} again as the current questions?`)) guard(() => act(() => flowRepo.restore(v), `Restored version ${v}.`)); }} className="rounded-tight border border-control bg-card px-2 py-2 text-sm">
                 <option value="">Earlier versions…</option>
                 {history.map((h) => <option key={h.version} value={h.version}>v{h.version} · {when(h.updatedAt)} · {h.updatedBy}</option>)}
               </select>
@@ -188,7 +188,7 @@ export function FlowEditor() {
       {preview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={() => setPreview(false)}>
           <div role="dialog" aria-modal="true" aria-label="Preview" className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-loose border border-line bg-paper shadow-xl" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-2 border-b border-line bg-white px-4 py-2">
+            <div className="flex items-center gap-2 border-b border-line bg-card px-4 py-2">
               <p className="text-sm font-bold">Preview{dirty ? " (with your unsaved changes)" : ""}</p>
               <CloseButton onClick={() => setPreview(false)} label="Close preview" className="ml-auto" />
             </div>

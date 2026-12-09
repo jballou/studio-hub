@@ -91,7 +91,7 @@ export function AdminUsers() {
   }
 
   const shown = (users ?? []).filter((u) => `${u.name} ${u.email}`.toLowerCase().includes(q.trim().toLowerCase()));
-  const sel = "rounded-tight border border-control bg-white px-2 py-2 text-sm";
+  const sel = "rounded-tight border border-control bg-card px-2 py-2 text-sm";
 
   return (
     <main className="page">

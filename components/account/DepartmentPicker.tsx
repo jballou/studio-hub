@@ -18,7 +18,7 @@ export function DepartmentPicker({ id, value, onSaved, className = "" }: { id: s
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center gap-2">
-        <select id={id} value={current} onChange={(e) => void change(e.target.value)} className="h-10 w-full max-w-xs rounded-tight border border-control bg-white px-4 text-sm">
+        <select id={id} value={current} onChange={(e) => void change(e.target.value)} className="h-10 w-full max-w-xs rounded-tight border border-control bg-card px-4 text-sm">
           <option value="">Choose your department</option>
           {[...DEPARTMENTS, ...extra].map((d) => <option key={d} value={d}>{d}</option>)}
         </select>

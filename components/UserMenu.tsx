@@ -44,7 +44,7 @@ export function UserMenu({ me, user, collapsed }: { me: Me | null; user?: User; 
       </button>
 
       {open && (
-        <div role="menu" aria-label="Account" className={`absolute z-50 w-80 rounded-loose border border-line bg-white p-2 shadow-xl ${collapsed ? "bottom-0 left-full ml-4" : "bottom-full left-0 mb-2"}`}>
+        <div role="menu" aria-label="Account" className={`absolute z-50 w-80 rounded-loose border border-line bg-card p-2 shadow-xl ${collapsed ? "bottom-0 left-full ml-4" : "bottom-full left-0 mb-2"}`}>
           <div className="flex items-center gap-4 p-4">
             <Avatar user={user} size={40} />
             <div className="min-w-0 flex-1">

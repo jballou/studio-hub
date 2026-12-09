@@ -54,7 +54,7 @@ export function BlockDialog({
         role="dialog"
         aria-modal="true"
         aria-label={`Blocked: ${ticketKey}`}
-        className="w-full max-w-md rounded-loose border border-line bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-loose border border-line bg-card p-6 shadow-xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <h2 className="text-lg font-bold">{existing ? "Change who it\u2019s waiting on" : "Mark as blocked"}</h2>
@@ -67,7 +67,7 @@ export function BlockDialog({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Sign off on the legal claim in the headline."
-              className="mt-2 w-full rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal"
+              className="mt-2 w-full rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal"
             />
           </label>
           <p className="text-xs text-muted">The ticket&apos;s status in Jira moves to Blocked too, and goes back when the block is cleared.</p>

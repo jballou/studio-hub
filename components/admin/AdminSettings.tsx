@@ -54,12 +54,12 @@ export function AdminSettings() {
           <legend className="sr-only">Look-back period</legend>
           <div className="flex flex-wrap gap-2">
             {LOOKBACK_PRESETS.map((n) => (
-              <label key={n} className={`cursor-pointer rounded-round border px-4 py-2 text-sm ${choice === String(n) ? "border-brand bg-brand-soft font-medium" : "border-control bg-white hover:bg-n-150"}`}>
+              <label key={n} className={`cursor-pointer rounded-round border px-4 py-2 text-sm ${choice === String(n) ? "border-brand bg-brand-soft font-medium" : "border-control bg-card hover:bg-n-150"}`}>
                 <input type="radio" name="lookback" className="sr-only" checked={choice === String(n)} onChange={() => setChoice(String(n))} />
                 {n} days{n === 90 ? " (default)" : ""}
               </label>
             ))}
-            <label className={`cursor-pointer rounded-round border px-4 py-2 text-sm ${choice === CUSTOM ? "border-brand bg-brand-soft font-medium" : "border-control bg-white hover:bg-n-150"}`}>
+            <label className={`cursor-pointer rounded-round border px-4 py-2 text-sm ${choice === CUSTOM ? "border-brand bg-brand-soft font-medium" : "border-control bg-card hover:bg-n-150"}`}>
               <input type="radio" name="lookback" className="sr-only" checked={choice === CUSTOM} onChange={() => setChoice(CUSTOM)} />
               Custom
             </label>
@@ -76,7 +76,7 @@ export function AdminSettings() {
                 value={custom}
                 onChange={(e) => setCustom(e.target.value)}
                 aria-invalid={custom !== "" && days === null}
-                className="mt-2 block w-40 rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal"
+                className="mt-2 block w-40 rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal"
               />
               <span className={`mt-2 block text-xs font-normal ${custom !== "" && days === null ? "text-bad-fg" : "text-muted"}`}>A whole number from {LOOKBACK_MIN} to {LOOKBACK_MAX}.</span>
             </label>

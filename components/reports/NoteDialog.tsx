@@ -36,14 +36,14 @@ export function NoteDialog({ onClose, onSaved }: { onClose: () => void; onSaved?
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Add a note" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-loose border border-line bg-white p-6 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label="Add a note" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-loose border border-line bg-card p-6 shadow-xl">
         <h2 className="text-lg font-bold">Add a note</h2>
         <p className="mt-2 text-sm text-muted">Private to you. It goes into your weekly report.</p>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Kind of note">
           {NOTE_TYPES.map((t) => <button key={t.id} type="button" onClick={() => setType(t.id)} aria-pressed={type === t.id} title={t.hint} className="chip">{t.label}</button>)}
         </div>
         <label className="mt-4 block text-sm font-bold">What happened?
-          <textarea ref={box} value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={2000} className="mt-2 block w-full rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal" />
+          <textarea ref={box} value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={2000} className="mt-2 block w-full rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal" />
         </label>
         {error && <div className="mt-4"><Callout tone="bad" icon="alert">{error}</Callout></div>}
         <div className="mt-6 flex justify-end gap-2">

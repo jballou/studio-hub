@@ -32,7 +32,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="help-title" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-loose border border-line bg-white p-6 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-labelledby="help-title" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-loose border border-line bg-card p-6 shadow-xl">
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <h2 id="help-title" className="text-xl font-bold">Help</h2>

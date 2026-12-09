@@ -25,7 +25,7 @@ export function IllustrationRequest({ variant = "primary" }: { variant?: "primar
         : <button onClick={() => setOpen(true)} aria-haspopup="dialog" className="font-medium text-brand underline-offset-2 hover:underline">Request an illustration</button>}
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={() => setOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="ill-req-title" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-loose border border-line bg-white p-6 shadow-xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="ill-req-title" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-loose border border-line bg-card p-6 shadow-xl">
             <div className="flex items-start gap-4">
               <div className="min-w-0 flex-1">
                 <h2 id="ill-req-title" className="text-xl font-bold">Request an illustration</h2>

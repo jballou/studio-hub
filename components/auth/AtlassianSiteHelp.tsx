@@ -16,8 +16,8 @@ export function AtlassianSiteHelp({ site, wrong = false }: { site: string; wrong
       <div className="mt-4 rounded-tight border border-line bg-n-100 p-4" role="img" aria-label={`Atlassian's site list. Choose ${site}, not the sandbox site.`}>
         <div aria-hidden="true">
           <p className="mb-2 text-xs font-bold text-muted">Install app on <span className="text-bad-fg">*</span></p>
-          <div className="flex h-10 items-center justify-between rounded-tight border border-control bg-white px-4 text-sm text-muted">Choose a site <Icon name="chevronDown" size={14} /></div>
-          <ul className="mt-2 overflow-hidden rounded-tight border border-line bg-white text-sm shadow-sm">
+          <div className="flex h-10 items-center justify-between rounded-tight border border-control bg-card px-4 text-sm text-muted">Choose a site <Icon name="chevronDown" size={14} /></div>
+          <ul className="mt-2 overflow-hidden rounded-tight border border-line bg-card text-sm shadow-sm">
             <li className="flex flex-col items-start gap-2 border-b border-line px-4 py-2 text-muted">
               <span className="min-w-0 break-words line-through decoration-n-400">{SANDBOX}</span>
               <span className="inline-flex items-center gap-2 rounded-round border border-bad-line bg-bad-bg px-2 text-xs font-bold text-bad-fg"><Icon name="x" size={12} /> Not this one</span>

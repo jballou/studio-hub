@@ -68,14 +68,14 @@ export function Welcome() {
 
           <ul className="space-y-4">
             {isJira && (
-              <li className="rounded-loose border border-line bg-white p-4">
+              <li className="rounded-loose border border-line bg-card p-4">
                 <label htmlFor="welcome-dept" className="font-bold">Which department are you in?</label>
                 <p className="mb-2 text-sm text-muted">It only groups the Hub&apos;s usage numbers by team. Nobody sees what you personally do.</p>
                 {me ? <DepartmentPicker key={me.id} id="welcome-dept" value={me.department ?? ""} onSaved={setPicked} /> : <span className="text-sm text-muted">Loading…</span>}
               </li>
             )}
-            <li className="flex items-start gap-4 rounded-loose border border-line bg-white p-4">
-              <span className="mt-0 flex h-9 w-9 shrink-0 items-center justify-center rounded-tight border border-line bg-white"><Image src="/brand/google-g.svg" alt="" width={20} height={20} unoptimized /></span>
+            <li className="flex items-start gap-4 rounded-loose border border-line bg-card p-4">
+              <span className="mt-0 flex h-8 w-8 shrink-0 items-center justify-center rounded-tight border border-line bg-card"><Image src="/brand/google-g.svg" alt="" width={20} height={20} unoptimized /></span>
               <div className="min-w-0 flex-1">
                 <h2 className="font-bold">Google Calendar and Tasks</h2>
                 <p className="text-sm text-muted">See today&apos;s meetings on My Day, and back up your own tasks to a Google Tasks list. The app only reads your calendar.</p>
@@ -87,8 +87,8 @@ export function Welcome() {
                 </div>
               </div>
             </li>
-            <li className="flex items-start gap-4 rounded-loose border border-line bg-white p-4">
-              <span className="mt-0 flex h-9 w-9 shrink-0 items-center justify-center rounded-tight border border-line bg-white"><Image src="/brand/figma.svg" alt="" width={14} height={20} unoptimized /></span>
+            <li className="flex items-start gap-4 rounded-loose border border-line bg-card p-4">
+              <span className="mt-0 flex h-8 w-8 shrink-0 items-center justify-center rounded-tight border border-line bg-card"><Image src="/brand/figma.svg" alt="" width={14} height={20} unoptimized /></span>
               <div className="min-w-0 flex-1">
                 <h2 className="font-bold">Figma</h2>
                 <p className="text-sm text-muted">Connected once for the whole team, so there&apos;s nothing for you to do. It lets you pick frames with thumbnails when you submit for feedback.</p>

@@ -38,7 +38,7 @@ export function NewProjectButton() {
       <button onClick={() => setOpen(true)} data-tour="new-project" aria-haspopup="dialog" className="btn btn-md btn-primary"><Icon name="plus" size={16} /> New project</button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={() => setOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="new-project-title" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-2xl rounded-loose border border-line bg-white p-6 shadow-xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="new-project-title" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-2xl rounded-loose border border-line bg-card p-6 shadow-xl">
             <div className="flex items-start gap-4">
               <div className="min-w-0 flex-1">
                 <h2 id="new-project-title" className="text-xl font-bold">New project</h2>
@@ -52,7 +52,7 @@ export function NewProjectButton() {
                   key={o.href}
                   ref={i === 0 ? first : undefined}
                   onClick={() => { setOpen(false); router.push(o.href); }}
-                  className="group flex flex-col items-start gap-4 rounded-loose border border-control bg-white p-4 text-left hover:border-brand hover:bg-brand-soft/40"
+                  className="group flex flex-col items-start gap-4 rounded-loose border border-control bg-card p-4 text-left hover:border-brand hover:bg-brand-soft/40"
                 >
                   <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-round bg-n-150 text-n-800 group-hover:bg-brand group-hover:text-n-50"><Icon name={o.icon} size={22} /></span>
                   <span>

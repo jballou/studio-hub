@@ -22,7 +22,7 @@ function Assistant({ children }: { children: React.ReactNode }) {
   return (
     <div className="rise flex items-start gap-4">
       <Logo size={32} className="mt-0" />
-      <div className="min-w-0 max-w-[85%] rounded-tight rounded-tl-tight border border-line bg-white px-4 py-4">{children}</div>
+      <div className="min-w-0 max-w-[85%] rounded-tight rounded-tl-tight border border-line bg-card px-4 py-4">{children}</div>
     </div>
   );
 }
@@ -215,7 +215,7 @@ export function BriefWizard({ flow: flowProp, preview = false, parentKey, headin
         {sub && (
           <div className="space-y-4">
             <Assistant><p className="text-sm">That&apos;s everything I need. Here&apos;s what I&apos;ll send. Look right?</p></Assistant>
-            <section className="rise ml-12 rounded-loose border border-line bg-white p-6" aria-label="Brief summary">
+            <section className="rise ml-12 rounded-loose border border-line bg-card p-6" aria-label="Brief summary">
               <p className="text-muted eyebrow">{sub.typeLabel}</p>
               <h2 className="mb-4 text-xl font-bold">{sub.title}</h2>
               <dl className="space-y-4 text-sm">

@@ -168,10 +168,10 @@ export function RequesterProjects() {
         </FilterPill>
         {filtersOn && <button onClick={clearFilters} className="btn btn-sm btn-ghost text-muted"><Icon name="x" size={14} /> Clear filters</button>}
         <div className="ml-auto flex items-center gap-2">
-          {searching && <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects" className="h-8 w-48 rounded-round border border-control bg-white px-4 text-sm" />}
+          {searching && <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects" className="h-8 w-48 rounded-round border border-control bg-card px-4 text-sm" />}
           <button onClick={() => { if (searching) setQ(""); setSearching(!searching); }} aria-label={searching ? "Close search" : "Search projects"} aria-pressed={searching} className="btn btn-sm btn-icon btn-ghost"><Icon name={searching ? "x" : "search"} size={16} /></button>
           <label className="flex items-center gap-2 text-sm text-muted">Display by
-            <select value={by} onChange={(e) => setBy(e.target.value as "status" | "deadline")} className="h-8 rounded-tight border border-control bg-white px-2 text-sm font-medium text-ink">
+            <select value={by} onChange={(e) => setBy(e.target.value as "status" | "deadline")} className="h-8 rounded-tight border border-control bg-card px-2 text-sm font-medium text-ink">
               <option value="status">Status</option>
               <option value="deadline">Deadline</option>
             </select>

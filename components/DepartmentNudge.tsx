@@ -24,7 +24,7 @@ export function DepartmentNudge() {
   if (!isJira || !me || me.department || hidden || isPreview() || /^\/(signin|welcome|review)/.test(pathname)) return null;
   const later = () => { try { localStorage.setItem(KEY, String(Date.now() + QUIET_DAYS * 86_400_000)); } catch { /* storage unavailable */ } setHidden(true); };
   return (
-    <section aria-label="Your department" className="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-tight border border-line bg-white p-4 shadow-xl">
+    <section aria-label="Your department" className="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-tight border border-line bg-card p-4 shadow-xl">
       <label htmlFor="nudge-dept" className="text-sm font-bold">Which department are you in?</label>
       <p className="mb-2 text-xs text-muted">It only groups the Hub&apos;s usage numbers by team.</p>
       <DepartmentPicker id="nudge-dept" value="" onSaved={() => setTimeout(() => setHidden(true), 1200)} />

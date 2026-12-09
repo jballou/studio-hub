@@ -105,7 +105,7 @@ export function AnalyticsView({ scope }: { scope: Scope }) {
         <p className="text-sm text-muted">How long tickets stay open, and how long the work itself takes{scope === "team" ? ", for the whole team" : ", for tickets assigned to you"}.</p>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="range">Period</label>
-          <select id="range" value={range} onChange={(e) => setRange(Number(e.target.value))} className="rounded-tight border border-control bg-white px-4 py-2 text-sm">
+          <select id="range" value={range} onChange={(e) => setRange(Number(e.target.value))} className="rounded-tight border border-control bg-card px-4 py-2 text-sm">
             {RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
           </select>
         </div>
@@ -146,7 +146,7 @@ export function AnalyticsView({ scope }: { scope: Scope }) {
           </section>
 
           {missing.length > 0 && (
-            <section className="mt-6 rounded-loose border border-warn-line bg-white p-4" aria-labelledby="miss-h">
+            <section className="mt-6 rounded-loose border border-warn-line bg-card p-4" aria-labelledby="miss-h">
               <h2 id="miss-h" className="mb-4 text-lg font-bold">Open work without a start date</h2>
               <ul className="divide-y divide-line">
                 {missing.slice(0, 10).map((p) => (

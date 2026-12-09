@@ -110,7 +110,7 @@ export function Board({
       <div className="mb-4 flex flex-wrap items-center gap-4 text-sm">
         <span className="font-bold">Cards</span>
         {([["ticket", "Jira tickets"], ["task", "My tasks"]] as const).map(([k, label]) => (
-          <label key={k} className="flex cursor-pointer items-center gap-2 rounded-round border border-control bg-white px-4 py-2 hover:bg-n-150">
+          <label key={k} className="flex cursor-pointer items-center gap-2 rounded-round border border-control bg-card px-4 py-2 hover:bg-n-150">
             <input type="checkbox" checked={show[k]} onChange={() => setShow({ ...show, [k]: !show[k] })} className="accent-brand" />
             <Icon name={k === "ticket" ? "ticket" : "task"} size={14} /> {label} <span className="text-muted">{counts[k]}</span>
           </label>
@@ -169,7 +169,7 @@ export function Board({
 
       {confirm && confirm.card.kind === "ticket" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={() => setConfirm(null)}>
-          <div role="dialog" aria-modal="true" aria-label="Close ticket" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md rounded-loose border border-line bg-white p-6 shadow-xl">
+          <div role="dialog" aria-modal="true" aria-label="Close ticket" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md rounded-loose border border-line bg-card p-6 shadow-xl">
             <h2 className="text-lg font-bold">Move to Done?</h2>
             <p className="mb-4 mt-2 text-sm text-muted">{confirm.card.id} · {confirm.card.project.title}. This closes the ticket in Jira.</p>
             <div className="flex gap-2">
@@ -186,7 +186,7 @@ export function Board({
 function QuickAdd({ onAdd, onCancel }: { onAdd: (t: string) => void; onCancel: () => void }) {
   const [v, setV] = useState("");
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onAdd(v); }} className="mb-2 rounded-tight border border-brand bg-white p-2">
+    <form onSubmit={(e) => { e.preventDefault(); onAdd(v); }} className="mb-2 rounded-tight border border-brand bg-card p-2">
       <label className="sr-only" htmlFor="quick-task">New task</label>
       <input id="quick-task" autoFocus value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Escape" && onCancel()} maxLength={200} placeholder="New task, then Enter" className="w-full bg-transparent px-2 py-2 text-sm outline-none" />
       <p className="px-2 text-xs text-muted">Private to you. Not added to Jira.</p>
@@ -209,7 +209,7 @@ function Card({
       draggable={draggable}
       onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", `${card.kind}:${card.id}`); onDragStart(); }}
       onDragEnd={onDragEnd}
-      className={`rounded-loose border border-line bg-white p-4 shadow-sm hover:border-brand ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`}
+      className={`rounded-loose border border-line bg-card p-4 shadow-sm hover:border-brand ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`}
     >
       <div className="mb-2 flex items-center gap-2">
         <KindChip kind={card.kind} />
@@ -218,7 +218,7 @@ function Card({
           <span className="relative">
             <button onClick={(e) => { e.stopPropagation(); onMenu(); }} aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Move ${isTicket ? card.project.title : card.task.title}`} className="flex h-8 w-8 items-center justify-center rounded-tight text-n-700 hover:bg-n-150"><Icon name="more" size={16} /></button>
             {menuOpen && (
-              <ul role="menu" className="absolute right-0 top-full z-20 mt-2 w-40 rounded-loose border border-line bg-white p-2 shadow-lg">
+              <ul role="menu" className="absolute right-0 top-full z-20 mt-2 w-40 rounded-loose border border-line bg-card p-2 shadow-lg">
                 <li className="px-2 py-2 text-muted eyebrow">Move to</li>
                 {COLUMNS.map((c) => (
                   <li key={c.id} role="none">

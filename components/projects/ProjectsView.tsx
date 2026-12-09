@@ -63,7 +63,7 @@ export function CalendarMode({ projects, mode, startAt }: { projects: Project[];
     ? `${days[0].toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${days[4].toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
     : cursor.toLocaleString("en-US", { month: "long", year: "numeric" });
   return (
-    <div className="rounded-tight border border-line bg-white p-4">
+    <div className="rounded-tight border border-line bg-card p-4">
       <div className="mb-4 flex items-center gap-4">
         <button className="rounded-tight border border-control px-2" onClick={() => step(-1)} aria-label="Previous">‹</button>
         <span className="font-bold">{label}</span>
@@ -72,7 +72,7 @@ export function CalendarMode({ projects, mode, startAt }: { projects: Project[];
       <div className={`grid gap-px bg-line text-xs ${mode === "week" ? "grid-cols-5" : "grid-cols-7"}`}>
         {(mode === "week" ? ["Mon", "Tue", "Wed", "Thu", "Fri"] : ["S", "M", "T", "W", "T", "F", "S"]).map((d, i) => <div key={i} className="bg-n-150 p-2 text-center font-bold">{d}</div>)}
         {days.map((d, i) => (
-          <div key={i} className={`bg-white p-2 ${mode === "week" ? "min-h-40" : "min-h-20"}`}>
+          <div key={i} className={`bg-card p-2 ${mode === "week" ? "min-h-40" : "min-h-20"}`}>
             {d && <div className="text-muted">{d.getDate()}</div>}
             {d && projects.filter((p) => p.deadline === iso(d)).map((p) => (
               <Link key={p.id} href={`/projects/${p.jiraKey}`} className="mt-2 block truncate rounded-tight bg-brand-soft px-2 py-0 text-xs text-ink">
@@ -309,7 +309,7 @@ export function ProjectsView() {
               {!shown ? null : collapsible && closedList === null ? <p className="text-sm text-muted">Loading closed projects…</p> : rows.length === 0 ? <p className="text-sm text-muted">Nothing here.</p> : (
                 <ul className="space-y-2">
                   {nest(rows).map(({ p, depth }) => (
-                    <li key={p.id} style={{ "--depth": depth } as React.CSSProperties} className="nest flex items-center gap-2 rounded-tight border border-line bg-white pl-2 hover:border-brand max-md:flex-wrap">
+                    <li key={p.id} style={{ "--depth": depth } as React.CSSProperties} className="nest flex items-center gap-2 rounded-tight border border-line bg-card pl-2 hover:border-brand max-md:flex-wrap">
                       <StarButton starred={favs.isStarred(p.jiraKey)} onToggle={() => favs.toggle(p.jiraKey, p.title)} label={p.title} />
                       <Link href={`/projects/${p.jiraKey}`} className="flex min-w-0 flex-1 items-center gap-4 p-4 pl-2 max-md:basis-[calc(100%-48px)]">
                         <div className="min-w-0 flex-1">

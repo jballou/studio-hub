@@ -59,7 +59,7 @@ export function SignInCard({ action, error, errorCode, callbackUrl, site }: { ac
               onBlur={() => setTouched(true)}
               aria-invalid={showHint}
               aria-describedby="email-hint"
-              className={`mt-2 w-full rounded-tight border bg-white px-4 py-4 text-base ${showHint ? "border-bad-fg" : "border-control"}`}
+              className={`mt-2 w-full rounded-tight border bg-card px-4 py-4 text-base ${showHint ? "border-bad-fg" : "border-control"}`}
             />
             <p id="email-hint" className={`mt-2 min-h-5 text-xs ${showHint ? "font-medium text-bad-fg" : "text-muted"}`}>
               {showHint ? `Use your ${DOMAIN} address.` : `Only ${DOMAIN} accounts can sign in.`}
@@ -74,7 +74,7 @@ export function SignInCard({ action, error, errorCode, callbackUrl, site }: { ac
       </main>
       {help && site && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/50 p-4" onMouseDown={() => setHelp(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="site-help-title" onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === "Escape") setHelp(false); }} className="w-full max-w-md rounded-loose border border-line bg-white p-6 shadow-xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="site-help-title" onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === "Escape") setHelp(false); }} className="w-full max-w-md rounded-loose border border-line bg-card p-6 shadow-xl">
             <div className="flex items-start gap-4">
               <h2 id="site-help-title" className="min-w-0 flex-1 text-xl font-bold">One thing to pick on the next screen</h2>
               <CloseButton onClick={() => setHelp(false)} />

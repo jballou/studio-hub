@@ -72,7 +72,7 @@ export function ShareDialog({ asset, users, canManage, onClose, onChange }: { as
   const rows = rowsOf(asset, users);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={`Share ${asset.name}`} onMouseDown={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-loose border border-line bg-white p-6 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label={`Share ${asset.name}`} onMouseDown={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-loose border border-line bg-card p-6 shadow-xl">
         <h2 className="text-xl font-bold">Share “{asset.name}”</h2>
 
         {canManage && (
@@ -81,7 +81,7 @@ export function ShareDialog({ asset, users, canManage, onClose, onChange }: { as
             {adding.length > 0 && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <label className="flex items-center gap-2 text-sm">As
-                  <select value={role} onChange={(e) => setRole(e.target.value as "reviewer" | "approver")} className="rounded-tight border border-control bg-white px-2 py-2 text-sm">
+                  <select value={role} onChange={(e) => setRole(e.target.value as "reviewer" | "approver")} className="rounded-tight border border-control bg-card px-2 py-2 text-sm">
                     <option value="reviewer">Reviewer (can comment)</option>
                     <option value="approver">Approver (can also approve)</option>
                   </select>
@@ -112,7 +112,7 @@ export function ShareDialog({ asset, users, canManage, onClose, onChange }: { as
 
         <h3 className="mb-2 mt-6 text-sm font-bold">General access</h3>
         <div className="flex items-center gap-4">
-          <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-round ${asset.linkAccess ? "bg-brand-soft text-brand" : "bg-n-150 text-n-800"}`}><Icon name={asset.linkAccess ? "usersRound" : "eyeOff"} size={18} /></span>
+          <span aria-hidden="true" className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-round ${asset.linkAccess ? "bg-brand-soft text-brand" : "bg-n-150 text-n-800"}`}><Icon name={asset.linkAccess ? "usersRound" : "eyeOff"} size={18} /></span>
           <span className="min-w-0 flex-1">
             {canManage ? (
               <select

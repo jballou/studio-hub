@@ -23,13 +23,13 @@ const placeholders = (d: string) => { let h = 0; for (const c of d) h = (h * 31 
 const Skeletons = ({ n }: { n: number }) => <>{Array.from({ length: n }, (_, k) => <div key={k} className="skeleton h-6 w-full" aria-hidden="true" />)}</>;
 
 const byTime = (a: CalendarItem, b: CalendarItem) => (a.time ?? 1e9) - (b.time ?? 1e9) || a.title.localeCompare(b.title);
-const sel = "rounded-tight border border-control bg-white px-2 py-2 text-sm";
-const iconBtn = "relative flex h-8 w-8 items-center justify-center rounded-tight border border-control bg-white hover:bg-n-150";
+const sel = "rounded-tight border border-control bg-card px-2 py-2 text-sm";
+const iconBtn = "relative flex h-8 w-8 items-center justify-center rounded-tight border border-control bg-card hover:bg-n-150";
 const badge = "absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-round bg-brand px-2 text-xs font-bold text-n-50";
 
 function Pill({ children, onRemove }: { children: React.ReactNode; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-round border border-control bg-white py-0 pl-4 pr-2">
+    <span className="inline-flex items-center gap-2 rounded-round border border-control bg-card py-0 pl-4 pr-2">
       {children}
       <button onClick={onRemove} aria-label="Remove filter" className="flex h-5 w-5 items-center justify-center rounded-round hover:bg-n-150"><Icon name="x" size={12} /></button>
     </span>
@@ -41,7 +41,7 @@ function Chip({ item, onOpen }: { item: CalendarItem; onOpen: () => void }) {
     <button
       onClick={onOpen}
       title={`${TYPE_SHORT[item.type]}: ${item.title}`}
-      className="flex w-full items-center gap-2 truncate rounded-tight border border-line bg-white py-0 pl-2 pr-2 text-left text-xs hover:bg-n-150"
+      className="flex w-full items-center gap-2 truncate rounded-tight border border-line bg-card py-0 pl-2 pr-2 text-left text-xs hover:bg-n-150"
     >
       <span className="h-2 w-2 shrink-0 rounded-round" style={{ background: TYPE_BAR[item.type] }} aria-hidden />
       <b className="shrink-0">{TYPE_SHORT[item.type]}</b>
@@ -214,7 +214,7 @@ export function CalendarView() {
                 onKeyDown={(e) => { if (e.key === "Escape") { setQ(""); setSearchOpen(false); } }}
                 onBlur={() => !q && setSearchOpen(false)}
                 placeholder="Search items"
-                className="w-52 rounded-tight border border-control bg-white py-2 pl-8 pr-8 text-sm"
+                className="w-52 rounded-tight border border-control bg-card py-2 pl-8 pr-8 text-sm"
               />
               <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"><Icon name="search" size={14} /></span>
               {q && <button onClick={() => { setQ(""); setSearchOpen(false); }} aria-label="Clear search" className="absolute right-1.5 top-1/2 -translate-y-1/2"><Icon name="x" size={14} /></button>}
@@ -229,7 +229,7 @@ export function CalendarView() {
               {types.size > 0 && <span className={badge}>{types.size}</span>}
             </button>
             {menu === "tags" && (
-              <div className="absolute right-0 top-full z-20 mt-2 w-64 rounded-loose border border-line bg-white p-2 shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-2 w-64 rounded-loose border border-line bg-card p-2 shadow-lg">
                 {ITEM_TYPES.map((t) => (
                   <label key={t.id} className="flex cursor-pointer items-center gap-2 rounded-tight px-2 py-2 text-sm hover:bg-n-150">
                     <input type="checkbox" checked={types.has(t.id)} onChange={() => toggleType(t.id)} />
@@ -249,7 +249,7 @@ export function CalendarView() {
               {otherFilters > 0 && <span className={badge}>{otherFilters}</span>}
             </button>
             {menu === "filter" && (
-              <div className="absolute right-0 top-full z-20 mt-2 w-72 space-y-4 rounded-loose border border-line bg-white p-4 shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-2 w-72 space-y-4 rounded-loose border border-line bg-card p-4 shadow-lg">
                 <label className="block text-xs font-bold">Owner<select className={`${sel} mt-2 w-full font-normal`} value={owner} onChange={(e) => setOwner(e.target.value)}><option value="">Any owner</option>{owners.map((o) => <option key={o}>{o}</option>)}</select></label>
                 <label className="block text-xs font-bold">Campaign<select className={`${sel} mt-2 w-full font-normal`} value={campaign} onChange={(e) => setCampaign(e.target.value)}><option value="">Any campaign</option>{campaigns.map((o) => <option key={o}>{o}</option>)}</select></label>
                 <label className="block text-xs font-bold">Status<select className={`${sel} mt-2 w-full font-normal`} value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Any status</option>{STATUSES.map((o) => <option key={o}>{o}</option>)}</select></label>
@@ -268,7 +268,7 @@ export function CalendarView() {
           <div className="relative">
             <button onClick={() => setMenu(menu === "more" ? null : "more")} aria-label="More options" aria-expanded={menu === "more"} className={iconBtn}><Icon name="more" size={16} /></button>
             {menu === "more" && (
-              <div className="absolute right-0 top-full z-20 mt-2 w-52 rounded-loose border border-line bg-white p-2 text-sm shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-2 w-52 rounded-loose border border-line bg-card p-2 text-sm shadow-lg">
                 <button onClick={() => { refresh(); setMenu(null); }} className="flex w-full items-center gap-2 rounded-tight px-4 py-2 text-left hover:bg-n-150"><Icon name="refresh" size={14} /> Reload sources</button>
                 <Link href="/calendar/sources" className="flex w-full items-center gap-2 rounded-tight px-4 py-2 hover:bg-n-150"><Icon name="link" size={14} /> Sources ({sources.length})</Link>
               </div>
@@ -309,7 +309,7 @@ export function CalendarView() {
       {noDateWarnings.length > 0 && <p className="mb-4 text-xs text-muted">{noDateWarnings.join(" · ")}</p>}
 
       {view === "month" && (
-        <div className="overflow-hidden rounded-loose border border-line bg-white">
+        <div className="overflow-hidden rounded-loose border border-line bg-card">
           <div className="grid grid-cols-7 border-b border-line bg-n-150 text-xs font-bold text-n-800">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => <div key={d} className="px-2 py-2">{d}</div>)}
           </div>
@@ -337,7 +337,7 @@ export function CalendarView() {
       {view === "week" && (
         <div className="grid grid-cols-7 gap-2">
           {week.map((d) => (
-            <section key={d} className={`min-h-64 rounded-tight border bg-white p-2 ${d === today ? "border-brand" : "border-line"}`}>
+            <section key={d} className={`min-h-64 rounded-tight border bg-card p-2 ${d === today ? "border-brand" : "border-line"}`}>
               <header className="mb-2 flex items-baseline gap-2 text-sm"><b>{dayLabel(d, { weekday: "short" })}</b><span className="text-muted">{fromIso(d).getDate()}</span></header>
               <div className="space-y-2">
                 {loading && !byDay.has(d) && Array.from({ length: placeholders(d) }, (_, k) => <div key={k} className="skeleton h-16 w-full" aria-hidden="true" />)}

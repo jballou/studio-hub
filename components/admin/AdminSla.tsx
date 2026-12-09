@@ -47,7 +47,7 @@ export function AdminSla() {
         {SLA_TYPES.map((k) => (
           <label key={k} className="block text-sm font-bold">{k}
             <span className="mt-2 flex items-center gap-2">
-              <input type="number" min={SLA_MIN} max={SLA_MAX} step={1} inputMode="numeric" value={draft[k] ?? ""} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} aria-invalid={draft[k] !== "" && parsed(k) === null} className="w-20 rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal" />
+              <input type="number" min={SLA_MIN} max={SLA_MAX} step={1} inputMode="numeric" value={draft[k] ?? ""} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} aria-invalid={draft[k] !== "" && parsed(k) === null} className="w-20 rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal" />
               <span className="text-sm font-normal text-muted">days</span>
             </span>
           </label>

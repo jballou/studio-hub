@@ -53,7 +53,7 @@ export function TypeView() {
         <h2 id="scale" className="mb-4 text-lg font-bold">Type scale</h2>
         <div className="mb-4 flex flex-wrap items-end gap-4">
           <label className="block min-w-0 max-w-2xl flex-1 text-sm font-bold">Preview text
-            <input value={preview} onChange={(e) => edit(e.target.value)} maxLength={200} placeholder={SENTENCE} className="mt-2 block h-10 w-full rounded-tight border border-control bg-white px-4 text-sm font-normal" />
+            <input value={preview} onChange={(e) => edit(e.target.value)} maxLength={200} placeholder={SENTENCE} className="mt-2 block h-10 w-full rounded-tight border border-control bg-card px-4 text-sm font-normal" />
           </label>
           {preview && <button onClick={() => edit("")} className="btn btn-md btn-secondary">Reset</button>}
         </div>
@@ -77,7 +77,7 @@ export function TypeView() {
       </section>
 
       <dialog ref={dlg} aria-labelledby="style-h" onClose={() => setSel(null)} onClick={(e) => { if (e.target === dlg.current) setSel(null); }}
-        className="m-auto w-[min(48rem,calc(100vw-2rem))] rounded-loose border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-black/40">
+        className="m-auto w-[min(48rem,calc(100vw-2rem))] rounded-loose border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-black/40">
         {sel && <StyleDetail t={sel} text={text} onPick={(n) => { const s = BY_NAME.get(n); if (s) setSel(s); }} onClose={() => setSel(null)} />}
       </dialog>
     </div>

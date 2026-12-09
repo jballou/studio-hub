@@ -193,7 +193,7 @@ export function AnnotationLayer({
                 <span
                   key={c}
                   onPointerDown={(e) => begin(e, { mode: "resize", target: it.id, corner: c, orig: b })}
-                  className="absolute h-3 w-3 border-2 bg-white"
+                  className="absolute h-3 w-3 border-2 bg-card"
                   style={{
                     borderColor: color,
                     left: c.includes("w") ? -7 : undefined, right: c.includes("e") ? -7 : undefined,

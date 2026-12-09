@@ -30,7 +30,7 @@ function Stepper({ p }: { p: Project }) {
     <ol className="flex items-center" aria-label={`Progress: step ${at + 1} of ${BRIEF_STEPS.length}, ${BRIEF_STEPS[at]}`}>
       {BRIEF_STEPS.map((s, i) => (
         <li key={s} className="flex flex-1 items-center last:flex-none" aria-current={i === at ? "step" : undefined}>
-          <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-round border-2 text-xs font-bold ${i < at || p.group === "closed" ? "border-brand bg-brand text-n-50" : i === at ? "border-brand bg-white text-brand" : "border-n-200 bg-white text-n-650"}`} title={s}>
+          <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-round border-2 text-xs font-bold ${i < at || p.group === "closed" ? "border-brand bg-brand text-n-50" : i === at ? "border-brand bg-card text-brand" : "border-n-200 bg-card text-n-650"}`} title={s}>
             {i < at || p.group === "closed" ? <Icon name="check" size={11} /> : i + 1}
           </span>
           {i < BRIEF_STEPS.length - 1 && <span className={`h-0.5 flex-1 ${i < at ? "bg-brand" : "bg-n-200"}`} />}
@@ -47,7 +47,7 @@ function BriefCard({ p, today, people }: { p: Project; today: string; people: Ma
   const who = p.collaboratorNames?.[0] ?? people.get(p.collaboratorIds[0] ?? "");
   const text = excerpt(p);
   return (
-    <li className={`group relative flex flex-col rounded-loose border bg-white p-6 shadow-sm t-fade hover:-translate-y-0.5 hover:shadow-md ${input ? "border-warn-line" : late !== null ? "border-bad-line" : "border-line"}`}>
+    <li className={`group relative flex flex-col rounded-loose border bg-card p-6 shadow-sm t-fade hover:-translate-y-0.5 hover:shadow-md ${input ? "border-warn-line" : late !== null ? "border-bad-line" : "border-line"}`}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <IssueIcon level={p.issueType?.level ?? 0} typeName={p.issueType?.name} size={18} />
         <span className="text-xs font-medium text-muted">{p.issueType?.name ?? p.type}</span>
@@ -202,7 +202,7 @@ export function MyBriefs() {
         <>
           <div role="tablist" aria-label="Brief status" className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
             {tabs.map((t) => (
-              <button key={t.id} role="tab" aria-selected={filter === t.id} onClick={() => setFilter(filter === t.id ? "all" : t.id)} className={`rounded-loose border bg-white p-4 text-left hover:border-brand ${filter === t.id ? "border-brand ring-2 ring-brand-soft" : "border-line"}`}>
+              <button key={t.id} role="tab" aria-selected={filter === t.id} onClick={() => setFilter(filter === t.id ? "all" : t.id)} className={`rounded-loose border bg-card p-4 text-left hover:border-brand ${filter === t.id ? "border-brand ring-2 ring-brand-soft" : "border-line"}`}>
                 <div className="flex items-center gap-2 text-sm font-bold"><Icon name={t.icon} size={14} />{t.label}</div>
                 <div className={`mt-2 text-3xl font-bold tabular-nums ${t.warn && t.n > 0 ? "text-warn-fg" : ""}`}>{t.n}</div>
               </button>
@@ -213,7 +213,7 @@ export function MyBriefs() {
             <h2 className="text-lg font-bold">{filter === "all" ? "All briefs" : tabs.find((t) => t.id === filter)?.label}</h2>
             {filter !== "all" && <button onClick={() => setFilter("all")} className="btn btn-sm btn-ghost text-muted"><Icon name="x" size={14} /> Show all</button>}
             {filter !== "drafts" && (
-              <div role="radiogroup" aria-label="View" className="ml-auto flex h-12 items-center gap-2 rounded-tight border border-control bg-white px-2">
+              <div role="radiogroup" aria-label="View" className="ml-auto flex h-12 items-center gap-2 rounded-tight border border-control bg-card px-2">
                 {VIEWS.map((v) => (
                   <button key={v.id} role="radio" aria-checked={view === v.id} aria-label={v.label} title={v.label} onClick={() => pick(v.id)}
                     className={`flex h-8 w-8 items-center justify-center rounded-tight ${view === v.id ? "bg-brand-soft text-brand" : "text-n-800 hover:bg-n-150"}`}>

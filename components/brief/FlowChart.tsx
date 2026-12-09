@@ -90,7 +90,7 @@ export function FlowChart({
               onClick={() => onSelect(n.id)}
               aria-pressed={sel}
               aria-label={`${n.label || n.prompt}. ${QTYPE_LABEL[n.qtype]}${n.id === flow.start ? ". First question" : ""}`}
-              className={`absolute flex flex-col justify-between rounded-loose border bg-white p-4 text-left shadow-sm t-fade hover:shadow-md ${sel ? "border-brand ring-2 ring-brand/40" : bad ? "border-bad-fg" : "border-control"}`}
+              className={`absolute flex flex-col justify-between rounded-loose border bg-card p-4 text-left shadow-sm t-fade hover:shadow-md ${sel ? "border-brand ring-2 ring-brand/40" : bad ? "border-bad-fg" : "border-control"}`}
               style={{ left: p.x + PAD, top: p.y + PAD, width: NODE_W, height: NODE_H }}
             >
               <span className="flex items-center gap-2 text-muted eyebrow">

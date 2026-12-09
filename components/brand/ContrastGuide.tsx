@@ -25,7 +25,7 @@ function Field({ label, value, onChange }: { label: string; value: string; onCha
         ))}
       </div>
       <input id={`cg-${label}`} value={shown} onChange={(e) => { setDraft(e.target.value); const h = normalizeHex(e.target.value); if (h) onChange(h); }} onBlur={() => setDraft(null)}
-        aria-invalid={bad} aria-describedby={bad ? `cg-${label}-err` : undefined} maxLength={7} spellCheck={false} placeholder="#0F2E21" className="mt-2 block h-10 w-full rounded-tight border border-control bg-white px-4 font-mono text-sm uppercase" />
+        aria-invalid={bad} aria-describedby={bad ? `cg-${label}-err` : undefined} maxLength={7} spellCheck={false} placeholder="#0F2E21" className="mt-2 block h-10 w-full rounded-tight border border-control bg-card px-4 font-mono text-sm uppercase" />
       {bad && <p id={`cg-${label}-err`} className="mt-2 text-xs text-bad-fg">Use a HEX like #0F2E21.</p>}
     </div>
   );

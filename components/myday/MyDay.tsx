@@ -41,7 +41,7 @@ const FLASH: Record<string, { tone: "ok" | "warn" | "bad"; text: string }> = {
 };
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-const field = "rounded-tight border border-control bg-white px-4 py-2 text-sm";
+const field = "rounded-tight border border-control bg-card px-4 py-2 text-sm";
 
 function BackupTag({ t }: { t: PersonalTask }) {
   if (t.backup === "synced") return <Tag tone="ok">In Google Tasks</Tag>;
@@ -230,9 +230,9 @@ export function MyDay({ headerExtra }: { /** shown beside the Add new task butto
               action={
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-2">
-                    <button onClick={() => setShift(shift - 1)} aria-label="Earlier" className="flex h-7 w-7 items-center justify-center rounded-tight border border-control hover:bg-n-150"><span className="rotate-180"><Icon name="chevronRight" size={12} /></span></button>
+                    <button onClick={() => setShift(shift - 1)} aria-label="Earlier" className="flex h-8 w-8 items-center justify-center rounded-tight border border-control hover:bg-n-150"><span className="rotate-180"><Icon name="chevronRight" size={12} /></span></button>
                     <button onClick={() => setShift(0)} className="btn btn-sm btn-secondary">Today</button>
-                    <button onClick={() => setShift(shift + 1)} aria-label="Later" className="flex h-7 w-7 items-center justify-center rounded-tight border border-control hover:bg-n-150"><Icon name="chevronRight" size={12} /></button>
+                    <button onClick={() => setShift(shift + 1)} aria-label="Later" className="flex h-8 w-8 items-center justify-center rounded-tight border border-control hover:bg-n-150"><Icon name="chevronRight" size={12} /></button>
                   </div>
                   <div suppressHydrationWarning className="seg" role="group" aria-label="Timeline length">
                     {WINDOWS.map((w) => <button key={w.id} onClick={() => { setWin(w.id); setShift(0); }} aria-pressed={win === w.id} className="seg-item">{w.label}</button>)}
@@ -455,7 +455,7 @@ function TileDialog({ kind, items, tz, today, onClose, onDone }: { kind: TileKin
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={copy.title} onMouseDown={(e) => e.stopPropagation()} className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-loose border border-line bg-white p-6 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label={copy.title} onMouseDown={(e) => e.stopPropagation()} className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-loose border border-line bg-card p-6 shadow-xl">
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold">{copy.title}</h2>
@@ -534,7 +534,7 @@ function AddTaskDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (d: { t
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-n-1000/40 p-4" onMouseDown={onClose}>
-      <form onSubmit={submit} role="dialog" aria-modal="true" aria-label="Add a task" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md space-y-4 rounded-loose border border-line bg-white p-6 shadow-xl">
+      <form onSubmit={submit} role="dialog" aria-modal="true" aria-label="Add a task" onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md space-y-4 rounded-loose border border-line bg-card p-6 shadow-xl">
         <h2 className="text-lg font-bold">Add a task</h2>
         <p className="text-sm text-muted">Private to you. It shows on your calendar and is backed up to Google Tasks, never added to Jira.</p>
         <label className="block text-sm font-bold">Task
@@ -599,7 +599,7 @@ function TaskRow({ t, tz, today, onToggle, onDelete }: { t: PersonalTask; tz: st
           <BackupTag t={t} />
         </div>
       </div>
-      <button onClick={onDelete} aria-label={`Delete "${t.title}"`} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-tight hover:bg-n-150"><Icon name="x" size={14} /></button>
+      <button onClick={onDelete} aria-label={`Delete "${t.title}"`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-tight hover:bg-n-150"><Icon name="x" size={14} /></button>
     </li>
   );
 }

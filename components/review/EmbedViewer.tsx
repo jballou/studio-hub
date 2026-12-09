@@ -24,11 +24,11 @@ function ScaledFrame({ src, width, aspect }: { src: string; width: number; aspec
     return () => ro.disconnect();
   }, [width]);
   return (
-    <div ref={box} className="absolute inset-0 overflow-hidden bg-white">
+    <div ref={box} className="absolute inset-0 overflow-hidden bg-card">
       <iframe
         src={src}
         title="Design preview"
-        className="absolute left-0 top-0 border-0 bg-white"
+        className="absolute left-0 top-0 border-0 bg-card"
         style={{ width, height: width / aspect, transform: `scale(${scale})`, transformOrigin: "0 0" }}
         sandbox="allow-scripts allow-same-origin allow-popups"
         referrerPolicy="no-referrer"

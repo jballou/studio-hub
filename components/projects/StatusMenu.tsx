@@ -96,7 +96,7 @@ export function StatusMenu({ project, canChange, onChanged }: { project: Project
         <Icon name="chevronDown" size={14} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-30 mt-2 w-64 rounded-loose border border-line bg-white py-2 shadow-lg">
+        <div className="absolute left-0 top-full z-30 mt-2 w-64 rounded-loose border border-line bg-card py-2 shadow-lg">
           {blocked ? (
             <p className="px-4 py-2 text-sm text-muted">This ticket is blocked. Use “Mark as unblocked” to choose its next status.</p>
           ) : pending ? (
@@ -104,7 +104,7 @@ export function StatusMenu({ project, canChange, onChanged }: { project: Project
               <p className="text-sm font-medium">Move to {pending.name}?</p>
               <p className="mt-2 text-xs text-muted">This closes the ticket in Jira.</p>
               <label className="mb-4 mt-4 block text-xs font-bold">When did you finish?
-                <input type="date" max={today} value={finished} onChange={(e) => setFinished(e.target.value)} className="mt-2 block w-full rounded-tight border border-control bg-white px-2 py-2 text-sm font-normal" />
+                <input type="date" max={today} value={finished} onChange={(e) => setFinished(e.target.value)} className="mt-2 block w-full rounded-tight border border-control bg-card px-2 py-2 text-sm font-normal" />
                 <span className="mt-2 block font-normal text-muted">{hint && hint < today ? `Last activity on this ticket was ${hint}. Change it if the work was done another day.` : "Turnaround is measured to this day, not to when the ticket is closed."}</span>
               </label>
               <div className="flex gap-2">

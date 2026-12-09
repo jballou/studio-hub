@@ -23,7 +23,7 @@ export function ViewPicker({ value, members, onChange }: { value: string; member
   return (
     <label className="flex items-center gap-2 text-sm font-bold">
       <span className="sr-only md:not-sr-only">Viewing</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Whose work to view" className="rounded-tight border border-control bg-white px-4 py-2 text-sm font-normal">
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Whose work to view" className="rounded-tight border border-control bg-card px-4 py-2 text-sm font-normal">
         <option value="me">My own day</option>
         <option value="all">Team (everyone together)</option>
         <optgroup label="People">

@@ -38,7 +38,7 @@ export function DeliveredOn({ project }: { project: Project }) {
       {editing ? (
         <>
           <label className="font-bold" htmlFor="delivered-on">Delivered on</label>
-          <input id="delivered-on" type="date" value={value} max={new Date().toLocaleDateString("en-CA")} onChange={(e) => setValue(e.target.value)} className="rounded-tight border border-control bg-white px-2 py-2 text-sm" />
+          <input id="delivered-on" type="date" value={value} max={new Date().toLocaleDateString("en-CA")} onChange={(e) => setValue(e.target.value)} className="rounded-tight border border-control bg-card px-2 py-2 text-sm" />
           <button disabled={busy || !value} onClick={() => save(value)} className="btn btn-md btn-primary">{busy ? "Saving…" : "Save"}</button>
           <button disabled={busy} onClick={() => setEditing(false)} className="btn btn-md btn-secondary">Cancel</button>
         </>

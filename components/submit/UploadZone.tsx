@@ -22,7 +22,7 @@ export function UploadZone({ uploads, onFiles, onCancel, hint }: { uploads: Uplo
         onDragOver={(e) => e.preventDefault()}
         onDragLeave={() => { depth.current = Math.max(0, depth.current - 1); if (!depth.current) setOver(false); }}
         onDrop={(e) => { e.preventDefault(); depth.current = 0; setOver(false); onFiles(Array.from(e.dataTransfer.files)); }}
-        className={`flex flex-col items-center rounded-loose border-2 border-dashed px-6 py-10 text-center t-fade ${over ? "border-brand bg-brand-soft" : "border-control bg-white"}`}
+        className={`flex flex-col items-center rounded-loose border-2 border-dashed px-6 py-10 text-center t-fade ${over ? "border-brand bg-brand-soft" : "border-control bg-card"}`}
       >
         <span className={`mb-4 flex h-11 w-11 items-center justify-center rounded-round ${over ? "bg-brand text-n-50" : "bg-n-150 text-n-800"}`}><Icon name="upload" size={22} /></span>
         <p className="text-sm">
@@ -41,7 +41,7 @@ export function UploadZone({ uploads, onFiles, onCancel, hint }: { uploads: Uplo
             return (
               <li key={u.id} className="rounded-loose bg-n-150 p-4">
                 <div className="flex items-center gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-tight border border-brand bg-white text-brand"><Icon name="brief" size={20} /></span>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-tight border border-brand bg-card text-brand"><Icon name="brief" size={20} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold">{u.name}</span>
                     <span className="block text-xs text-muted">{formatBytes(u.size)}{u.secondsLeft !== null && pct < 100 ? ` · ${u.secondsLeft <= 1 ? "almost done" : `${u.secondsLeft} seconds left`}` : ""}</span>
@@ -49,7 +49,7 @@ export function UploadZone({ uploads, onFiles, onCancel, hint }: { uploads: Uplo
                   <span className="text-xs tabular-nums text-muted">{pct}%</span>
                   <button type="button" onClick={() => onCancel(u.id)} aria-label={`Cancel upload of ${u.name}`} className="flex h-8 w-8 items-center justify-center rounded-tight hover:bg-white"><Icon name="x" size={16} /></button>
                 </div>
-                <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`${u.name} upload`} className="mt-2 h-1.5 overflow-hidden rounded-round bg-white">
+                <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`${u.name} upload`} className="mt-2 h-1.5 overflow-hidden rounded-round bg-card">
                   <div className="h-full rounded-round bg-brand t-layout" style={{ width: `${pct}%` }} />
                 </div>
               </li>

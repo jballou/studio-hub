@@ -32,7 +32,7 @@ const SOURCES: { id: SourceKind; label: string; hint: string; icon: IconName; pl
 ];
 
 const KIND_LABEL: Record<AssetKind, string> = { image: "Image", video: "Video", audio: "Audio", pdf: "PDF", embed: "Link" };
-const field = "w-full rounded-tight border border-control bg-white px-4 py-2 text-sm";
+const field = "w-full rounded-tight border border-control bg-card px-4 py-2 text-sm";
 
 export function SubmitForm() {
   const router = useRouter();
@@ -332,7 +332,7 @@ export function SubmitForm() {
         <legend className="mb-2 text-sm font-bold">What are you sharing?</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {SOURCES.map((s) => (
-            <label key={s.id} className={`cursor-pointer rounded-loose border bg-white p-4 text-sm ${source === s.id ? "border-brand ring-2 ring-brand-soft" : "border-line hover:border-control"}`}>
+            <label key={s.id} className={`cursor-pointer rounded-loose border bg-card p-4 text-sm ${source === s.id ? "border-brand ring-2 ring-brand-soft" : "border-line hover:border-control"}`}>
               <input type="radio" name="source" className="sr-only" checked={source === s.id} onChange={() => { setSource(s.id); setUrl(""); setDriveType("other"); setBulkOpen(false); }} />
               <span className="flex items-center gap-2 font-medium"><Icon name={s.icon} size={16} /> {s.label}</span>
               <span className="mt-0 block text-xs text-muted">{s.hint}</span>
@@ -378,7 +378,7 @@ export function SubmitForm() {
                 <legend className="text-sm font-bold">What kind of file is it?</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {([["other", "Image, PDF or other"], ["video", "Video"], ["audio", "Audio"]] as const).map(([id, label]) => (
-                    <label key={id} className={`cursor-pointer rounded-round border px-4 py-2 text-sm ${driveType === id ? "border-brand bg-brand-soft font-medium" : "border-control bg-white hover:bg-n-150"}`}>
+                    <label key={id} className={`cursor-pointer rounded-round border px-4 py-2 text-sm ${driveType === id ? "border-brand bg-brand-soft font-medium" : "border-control bg-card hover:bg-n-150"}`}>
                       <input type="radio" name="drive-type" className="sr-only" checked={driveType === id} onChange={() => setDriveType(id)} />{label}
                     </label>
                   ))}

@@ -33,7 +33,7 @@ export function Menu({ label = "More options", items, align = "right", size = 32
         <Icon name="more" size={18} />
       </button>
       {open && (
-        <div id={id} role="menu" onClick={(e) => e.stopPropagation()} className={`absolute top-full z-40 mt-2 min-w-56 max-w-80 rounded-loose border border-line bg-white p-2 text-sm shadow-lg ${align === "right" ? "right-0" : "left-0"}`}>
+        <div id={id} role="menu" onClick={(e) => e.stopPropagation()} className={`absolute top-full z-40 mt-2 min-w-56 max-w-80 rounded-loose border border-line bg-card p-2 text-sm shadow-lg ${align === "right" ? "right-0" : "left-0"}`}>
           {items.map((it, i) => {
             if (it.kind === "divider") return <div key={i} role="separator" className="my-2 border-t border-line" />;
             if (it.kind === "custom") return <div key={i} className="px-4 py-2">{it.node}</div>;

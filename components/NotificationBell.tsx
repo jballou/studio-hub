@@ -60,7 +60,7 @@ export function NotificationBell({ waiting, collapsed, ready }: { waiting: numbe
       </button>
 
       {open && (
-        <div role="dialog" aria-label="Notifications" className={`absolute z-50 w-80 rounded-loose border border-line bg-white shadow-xl ${collapsed ? "bottom-0 left-full ml-4" : "bottom-full left-0 mb-2"}`}>
+        <div role="dialog" aria-label="Notifications" className={`absolute z-50 w-80 rounded-loose border border-line bg-card shadow-xl ${collapsed ? "bottom-0 left-full ml-4" : "bottom-full left-0 mb-2"}`}>
           <div className="flex items-center border-b border-line px-4 py-4">
             <h2 className="text-sm font-bold">Notifications</h2>
             {inbox.unread > 0 && <button onClick={() => { void notificationsRepo.markRead().then(setInbox).catch(() => {}); }} className="ml-auto text-xs font-medium text-brand hover:underline">Mark all read</button>}

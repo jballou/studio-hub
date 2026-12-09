@@ -121,7 +121,7 @@ export function AdminTags() {
             {pick && (
               <form className="mt-4 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (rename.trim() && rename.trim().toLowerCase() !== pick) global(pick, rename); }}>
                 <label className="sr-only" htmlFor="rename">New name for {pick}</label>
-                <input id="rename" value={rename} onChange={(e) => setRename(e.target.value)} maxLength={32} className="h-10 w-64 rounded-tight border border-control bg-white px-4 text-sm" />
+                <input id="rename" value={rename} onChange={(e) => setRename(e.target.value)} maxLength={32} className="h-10 w-64 rounded-tight border border-control bg-card px-4 text-sm" />
                 <button type="submit" disabled={busy || !rename.trim() || rename.trim().toLowerCase() === pick} className="btn btn-md btn-secondary">Rename</button>
                 <button type="button" onClick={() => global(pick, null)} disabled={busy} className="btn btn-md btn-danger">Remove from all images</button>
               </form>
@@ -134,7 +134,7 @@ export function AdminTags() {
               <label className="relative block w-72 max-w-full">
                 <span className="sr-only">Filter images</span>
                 <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"><Icon name="search" size={16} /></span>
-                <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} placeholder="Filter by name or tag" className="block h-10 w-full rounded-tight border border-control bg-white pl-10 pr-4 text-sm" />
+                <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} placeholder="Filter by name or tag" className="block h-10 w-full rounded-tight border border-control bg-card pl-10 pr-4 text-sm" />
               </label>
             </div>
             <ul className="card divide-y divide-line overflow-hidden">
@@ -172,7 +172,7 @@ function Row({ id, e, kind, onSave }: { id: string; e: Entry; kind: Kind; onSave
           ))}
           <li>
             <label className="sr-only" htmlFor={`add-${id}`}>Add a tag to {e.n}</label>
-            <input id={`add-${id}`} value={add} onChange={(x) => setAdd(x.target.value)} onKeyDown={(x) => { if (x.key === "Enter") { x.preventDefault(); commit(); } }} onBlur={commit} maxLength={32} placeholder="Add a tag" className="h-8 w-32 rounded-round border border-control bg-white px-4 text-sm" />
+            <input id={`add-${id}`} value={add} onChange={(x) => setAdd(x.target.value)} onKeyDown={(x) => { if (x.key === "Enter") { x.preventDefault(); commit(); } }} onBlur={commit} maxLength={32} placeholder="Add a tag" className="h-8 w-32 rounded-round border border-control bg-card px-4 text-sm" />
           </li>
         </ul>
       </div>

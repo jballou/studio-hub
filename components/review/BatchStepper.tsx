@@ -37,7 +37,7 @@ export function BatchStepper({ current, items }: { current: Asset; items: Asset[
           Item {i + 1} of {items.length} <Icon name="chevronDown" size={14} />
         </button>
         {open && (
-          <ol role="listbox" aria-label={current.batch?.title ?? "Batch"} className="absolute left-0 top-full z-40 mt-2 max-h-80 w-72 overflow-y-auto rounded-loose border border-line bg-white p-2 shadow-lg">
+          <ol role="listbox" aria-label={current.batch?.title ?? "Batch"} className="absolute left-0 top-full z-40 mt-2 max-h-80 w-72 overflow-y-auto rounded-loose border border-line bg-card p-2 shadow-lg">
             {current.batch && <li className="eyebrow px-4 py-2 text-muted">{current.batch.title}</li>}
             {items.map((s, n) => (
               <li key={s.id} role="option" aria-selected={s.id === current.id}>

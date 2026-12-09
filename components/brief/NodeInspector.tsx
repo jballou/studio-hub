@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { moveRule, renameField, updateNode } from "@/lib/brief/edit";
 import { OP_LABEL, QTYPE_LABEL, RESERVED_FIELDS, optionsOf, type Branch, type Flow, type Op, type QNode, type QType } from "@/lib/brief/flow";
 
-const input = "w-full rounded-tight border border-control bg-white px-4 py-2 text-sm";
+const input = "w-full rounded-tight border border-control bg-card px-4 py-2 text-sm";
 const lbl = "block text-xs font-bold";
 const snippet = (n: QNode) => `${n.label || n.prompt.slice(0, 28) || n.id}`;
 
@@ -121,7 +121,7 @@ export function NodeInspector({
               const needsValue = b.when.op !== "notEmpty" && b.when.op !== "empty";
               const choices = target ? optionsOf(target) : [];
               return (
-                <li key={i} className="space-y-2 rounded-tight border border-line bg-white p-2">
+                <li key={i} className="space-y-2 rounded-tight border border-line bg-card p-2">
                   <div className="flex items-center gap-2 text-xs"><span className="font-bold">If</span>
                     <select aria-label="Rule: question" value={b.when.field} onChange={(e) => setBranch(i, { when: { field: e.target.value, value: undefined } })} className={`${input} !py-2`}>
                       {!target && <option value={b.when.field}>{b.when.field} (missing)</option>}
